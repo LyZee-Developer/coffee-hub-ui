@@ -128,6 +128,78 @@ export default defineAppConfig({
         size: {
           md: { base: 'text-caption rounded-sm' }
         }
+      },
+      compoundVariants: [
+        // Status chips: step 100 fill with step 700 text (about 6:1); dark: 950 fill, 300 text
+        {
+          color: 'success',
+          variant: 'soft',
+          class: 'bg-success-100 text-success-700 dark:bg-success-950 dark:text-success-300'
+        },
+        {
+          color: 'info',
+          variant: 'soft',
+          class: 'bg-info-100 text-info-700 dark:bg-info-950 dark:text-info-300'
+        },
+        {
+          color: 'warning',
+          variant: 'soft',
+          class: 'bg-warning-100 text-warning-700 dark:bg-warning-950 dark:text-warning-300'
+        },
+        {
+          color: 'error',
+          variant: 'soft',
+          class: 'bg-error-100 text-error-700 dark:bg-error-950 dark:text-error-300'
+        }
+      ]
+    },
+
+    // Dialogs (design system 8.7, 10): 448px, 12px radius, floating shadow, 40% scrim without blur,
+    // 18/500 title. Below 640px they become full-width bottom sheets.
+    modal: {
+      slots: {
+        overlay: 'bg-neutral-950/40 dark:bg-neutral-950/60',
+        content: 'divide-y-0 motion-reduce:data-[state=closed]:animate-none motion-reduce:data-[state=open]:animate-none',
+        header: 'min-h-0 items-start px-6 pt-6 pe-14 pb-0 sm:px-6 sm:pe-14',
+        title: 'text-lg font-medium text-pretty',
+        description: 'mt-1 text-sm text-muted',
+        body: 'px-6 py-5 sm:px-6 sm:py-5',
+        footer: 'justify-end gap-2 px-6 pt-0 pb-6 sm:px-6',
+        close: 'top-5 end-5'
+      },
+      variants: {
+        fullscreen: {
+          false: {
+            content: 'max-w-md rounded-xl shadow-floating ring-default max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:pb-[env(safe-area-inset-bottom)]'
+          }
+        }
+      }
+    },
+
+    // Slide-overs (add/edit employee, mobile filter sheet): same scrim, floating shadow, 24px header and body
+    slideover: {
+      slots: {
+        overlay: 'bg-neutral-950/40 dark:bg-neutral-950/60',
+        content: 'sm:shadow-floating motion-reduce:data-[state=closed]:animate-none motion-reduce:data-[state=open]:animate-none',
+        header: 'min-h-0 items-start px-6 py-5 pe-14 sm:px-6 sm:pe-14',
+        title: 'text-lg font-medium text-pretty',
+        description: 'mt-1 text-sm text-muted',
+        body: 'p-6 sm:p-6',
+        footer: 'justify-end gap-2 p-4 sm:px-4',
+        close: 'top-4 end-4'
+      }
+    },
+
+    // Menus and tooltips (design system 8.8)
+    dropdownMenu: {
+      slots: {
+        content: 'min-w-44 shadow-floating'
+      }
+    },
+
+    tooltip: {
+      slots: {
+        content: 'h-auto rounded-md bg-inverted px-2 py-1 text-caption text-inverted shadow-none ring-0'
       }
     },
 

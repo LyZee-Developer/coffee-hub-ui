@@ -1,134 +1,141 @@
 <!--
-  /: signed-in home placeholder (Feature 1 part B). Proves who is signed in and offers two exits.
-  Replaced by the dashboard shell later. Visual layer only; the data below is fake placeholder data.
-  Spec: docs/features/01-authentication/ui-spec.md section B4.
-  The `default` layout is a bare wrapper (no header, no sidebar), so this page supplies the canvas.
+  /: Home. A warm greeting with a live clock and encouraging messages that type themselves out (owner's choice 2026-12-13),
+  then one card per page the person can open, the same pages as the sidebar (utils/NavigationUtils.ts).
+  Who is signed in, the shop and sign out are in the header (AppHeader).
 -->
 <template>
-  <div class="min-h-dvh bg-canvas px-4 py-10 sm:pt-16">
-    <main class="mx-auto w-full max-w-120">
-      <AccountPanel
-        :full-name="account.fullName"
-        :email="account.email"
-        :role="account.role"
-        :shop-name="account.shopName"
-        :can-switch-shop="account.shopCount > 1"
-        :status="status"
-        :signing-out="signingOut"
-        @switch-shop="onSwitchShop"
-        @sign-out="onSignOut"
-        @retry="onRetry"
-      />
-    </main>
-  </div>
+  <main class="mx-auto flex w-full max-w-[1080px] flex-col gap-8 py-2 sm:py-6">
+    <!-- Greeting (left) and clock (right; on phones on top) -->
+    <section class="grid grid-cols-1 gap-5 rounded-xl bg-default p-6 ring ring-default sm:grid-cols-[1fr_auto] sm:items-center sm:gap-8 sm:p-8">
+      <div class="min-w-0">
+        <h1 class="text-2xl font-medium text-highlighted sm:text-3xl">
+          {{ greeting }}
+        </h1>
+        <p
+          v-if="auth.currentShop"
+          class="mt-1 flex items-center gap-1.5 text-sm text-toned"
+        >
+          <UIcon
+            name="i-lucide-store"
+            class="size-4"
+          />
+          {{ t('home.workingAt', { shop: auth.currentShop.name }) }}
+        </p>
+
+        <AppTypingText
+          :texts="encouragements"
+          class="mt-6 min-h-14 max-w-[42rem] text-lg text-default sm:min-h-8 sm:text-xl"
+        />
+      </div>
+
+      <!-- Not a live region: announcing every second would drown out everything else for screen readers -->
+      <div class="order-first border-b border-default pb-4 sm:order-none sm:border-s sm:border-b-0 sm:ps-8 sm:pb-0 sm:text-end">
+        <time
+          :datetime="now.toISOString()"
+          class="flex items-baseline gap-1 tabular-nums sm:justify-end"
+        >
+          <span class="text-4xl font-medium text-highlighted">{{ clock.time }}</span>
+          <span class="text-lg text-muted">:{{ clock.seconds }}</span>
+          <span class="ms-1 text-sm font-medium text-primary">{{ t(`home.${clock.period}`) }}</span>
+        </time>
+        <p class="mt-1 text-sm text-muted">
+          {{ todayText }}
+        </p>
+      </div>
+    </section>
+
+    <!-- Pages, as in the sidebar -->
+    <section aria-labelledby="home-quick-access">
+      <h2
+        id="home-quick-access"
+        class="text-sm font-medium text-muted"
+      >
+        {{ t('home.quickAccess') }}
+      </h2>
+
+      <ul class="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <li
+          v-for="(card, index) in cards"
+          :key="card.to"
+          class="motion-safe:animate-fade-in-up"
+          :class="CARD_DELAY_CLASSES[index]"
+        >
+          <AppLinkCard
+            :to="card.to"
+            :icon="card.icon"
+            :label="card.label"
+            :description="card.description"
+          />
+        </li>
+      </ul>
+    </section>
+  </main>
 </template>
 
 <script setup lang="ts">
 // Imports
-import type { AccountPanelStatus } from '~/components/account/AccountPanel.vue'
-import type { EmployeeRole } from '~/types/auth'
+import { useAuthStore } from '~/store/auth'
 
 // Constants
-interface PlaceholderAccount {
-  fullName: string
-  email: string
-  role: EmployeeRole
-  shopName: string
-  shopCount: number
-}
+const { t, tm, rt } = useI18n()
 
-interface PreviewState {
-  status: AccountPanelStatus
-  signingOut: boolean
-  account: Partial<PlaceholderAccount>
-}
+useHead({ title: () => t('pageTitle', { page: t('nav.home') }) })
 
-useHead({ title: 'Home - Coffee Hub' })
+const auth = useAuthStore()
 
-// TODO(frontend-developer): replace with the session from the auth store (SessionResponse):
-// fullName/email/role from `employee`, shopName from `currentShop.name`, shopCount from `shops.length`.
-// FAKE placeholder data, not a real person.
-const PLACEHOLDER_ACCOUNT: PlaceholderAccount = {
-  fullName: 'Sokha Chan',
-  email: 'sokha@example.com',
-  role: 'MANAGER',
-  shopName: 'Riverside',
-  shopCount: 2
-  
-}
+/** Cards appear one after another (fade up); written out so Tailwind keeps the classes. */
+const CARD_DELAY_CLASSES = ['', 'motion-safe:[animation-delay:60ms]', 'motion-safe:[animation-delay:120ms]',
+  'motion-safe:[animation-delay:180ms]', 'motion-safe:[animation-delay:240ms]']
 
-const DEFAULT_PREVIEW: PreviewState = { status: 'ready', signingOut: false, account: {} }
+/** How often the clock refreshes. */
+const CLOCK_TICK_MS = 1000
 
-// Dev-only state previews, opened with /?state=<name>. Dropped from production builds.
-const PREVIEWS: Record<string, Partial<PreviewState>> = import.meta.dev
-  ? {
-      'default': {},
-      'loading': { status: 'loading' },
-      'error': { status: 'error' },
-      'signing-out': { signingOut: true },
-      'one-shop': { account: { shopCount: 1, role: 'CASHIER', fullName: 'Dara Kim', email: 'dara@example.com', shopName: 'Toul Kork' } },
-      'owner': { account: { role: 'OWNER', fullName: 'Vanna Sok', email: 'vanna.owner@example.com', shopCount: 3 } },
-      'long-names': {
-        account: {
-          fullName: 'Chanthavy Sreyleak Phalla-Rattanakosin',
-          email: 'chanthavy.sreyleak.phalla@example.com',
-          shopName: 'Riverside Night Market Kiosk (Sisowath Quay)'
-        }
-      }
-    }
-  : {}
-
-const route = useRoute()
-
-// Dev only: timer for the fake transitions
-let previewTimer: ReturnType<typeof setTimeout> | undefined
+let clockTimer: ReturnType<typeof setInterval> | undefined
 
 // Hooks
-onBeforeUnmount(() => clearTimeout(previewTimer))
-
-// Refs
-const status = ref<AccountPanelStatus>('ready')
-const signingOut = ref(false)
-
-// Computed
-const previewName = computed(() => {
-  if (!import.meta.dev) return 'default'
-  const requested = route.query.state
-  return typeof requested === 'string' && Object.hasOwn(PREVIEWS, requested) ? requested : 'default'
+onMounted(() => {
+  clockTimer = setInterval(() => {
+    now.value = new Date()
+  }, CLOCK_TICK_MS)
 })
 
-const preview = computed<PreviewState>(() => ({ ...DEFAULT_PREVIEW, ...PREVIEWS[previewName.value] }))
+onBeforeUnmount(() => clearInterval(clockTimer))
 
-const account = computed<PlaceholderAccount>(() => ({ ...PLACEHOLDER_ACCOUNT, ...preview.value.account }))
+// Refs
+/** The current time; drives the clock, the date and the greeting, so all stay right past midnight or noon. */
+const now = ref(new Date())
 
-// Watchers
-watch(preview, (value) => {
-  status.value = value.status
-  signingOut.value = value.signingOut
-}, { immediate: true })
+// Computed
+const greeting = computed(() => {
+  const name = auth.session?.employee.fullName ?? ''
+  return t(`home.greeting.${getPartOfDay(now.value)}`, { name })
+})
+
+/** 12-hour clock parts; AM/PM is translated in the template. */
+const clock = computed(() => getClock12Parts(now.value))
+
+/** "Sunday, 13 December". Day and month names come from app.json: not every browser has Khmer dates built in. */
+const todayText = computed(() => {
+  return t('home.today', {
+    weekday: translatedList('home.weekdays')[now.value.getDay()],
+    day: now.value.getDate(),
+    month: translatedList('home.months')[now.value.getMonth()]
+  })
+})
+
+/** The encouraging messages, in the current language (a list in app.json, so adding one needs no code). */
+const encouragements = computed(() => translatedList('home.encouragements'))
+
+const cards = computed(() => featureLinks(auth.session?.employee.role).map(link => ({
+  to: link.to,
+  icon: link.icon,
+  label: t(link.labelKey),
+  description: t(link.descriptionKey)
+})))
 
 // Functions
-function onSwitchShop() {
-  // A plain route change: nothing is lost, no confirmation (B4.2).
-  navigateTo('/select-shop')
-}
-
-function onSignOut() {
-  // TODO(frontend-developer): POST /api/v1/auth/logout through useApi() with signingOut true; then
-  // (also on failure) clear the store and navigateTo('/login', { replace: true }) (B6).
-  if (!import.meta.dev) return
-  signingOut.value = true
-  clearTimeout(previewTimer)
-  previewTimer = setTimeout(() => navigateTo('/login', { replace: true }), 1000)
-}
-
-function onRetry() {
-  // TODO(frontend-developer): reload the session with GET /api/v1/auth/me (status 'loading' meanwhile).
-  if (!import.meta.dev) return
-  status.value = 'loading'
-  clearTimeout(previewTimer)
-  previewTimer = setTimeout(() => {
-    status.value = 'ready'
-  }, 1000)
+/** A list of texts from the message files (e.g. 'home.months') in the current language. */
+function translatedList(key: string): string[] {
+  return (tm(key) as unknown[]).map(message => rt(message as Parameters<typeof rt>[0]))
 }
 </script>

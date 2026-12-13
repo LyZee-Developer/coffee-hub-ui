@@ -92,8 +92,8 @@
 }
 
 @theme {
-  /* Type (design system 3.1, 3.2). Satoshi is loaded by @nuxt/fonts (nuxt.config.ts). */
-  --font-sans: "Satoshi", "Figtree", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  /* Type (design system 3.1, 3.2). Satoshi and Kantumruy Pro (Khmer) are loaded by @nuxt/fonts (nuxt.config.ts). */
+  --font-sans: "Satoshi", "Kantumruy Pro", "Figtree", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
 
   --text-caption: 0.8125rem;
   --text-caption--line-height: 1rem;
@@ -111,6 +111,19 @@
 
   /* Motion (design system 4.5): 150ms ease-out, keyframes come from Nuxt UI */
   --animate-fade-in: fade-in 150ms ease-out;
+  /* Home cards: rise a little while fading in. `both` keeps them hidden during their delay. */
+  --animate-fade-in-up: fade-in-up 320ms ease-out both;
+
+  @keyframes fade-in-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 }
 
 /* Light theme (unlayered so it wins over Nuxt UI's @layer theme defaults) */

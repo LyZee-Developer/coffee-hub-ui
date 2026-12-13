@@ -3,8 +3,10 @@ const backendUrl = process.env.NUXT_BACKEND_URL || 'http://localhost:8080'
 
 export default defineNuxtConfig({
   modules: [
+    '@pinia/nuxt',
     '@nuxt/eslint',
-    '@nuxt/ui'
+    '@nuxt/ui',
+    '@nuxtjs/i18n'
   ],
 
   // Dashboard app: client-side rendering only
@@ -17,7 +19,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       title: 'Coffee Hub',
-      htmlAttrs: { lang: 'en' },
+      htmlAttrs: { lang: 'km' },
       link: [{ rel: 'icon', href: '/favicon.ico' }]
     }
   },
@@ -54,7 +56,24 @@ export default defineNuxtConfig({
   // (bundled with Nuxt UI). Weights 400 and 500 only (docs/design/design-system.md 3.1).
   fonts: {
     families: [
-      { name: 'Satoshi', provider: 'fontshare', weights: [400, 500], styles: ['normal'] }
+      { name: 'Satoshi', provider: 'fontshare', weights: [400, 500], styles: ['normal'] },
+      // Khmer letters (Satoshi has none). The browser takes Khmer glyphs from here, Latin from Satoshi.
+      // `global`: always load it; @nuxt/fonts otherwise only loads the first family of a font stack.
+      { name: 'Kantumruy Pro', provider: 'google', weights: [400, 500], styles: ['normal'], subsets: ['khmer'], global: true }
     ]
+  },
+
+  // Khmer and English (owner's choice 2026-12-13). Texts live in i18n/locales/<code>/<area>.json,
+  // one file per area (app shell, sign-in screens, employees) so a feature edits only its own file.
+  // Khmer is the default; the chosen language is saved on the device (see composables/useAppLocale.ts).
+  // No URL prefix: /employees stays /employees in both languages.
+  i18n: {
+    locales: [
+      { code: 'km', language: 'km-KH', name: 'ខ្មែរ', files: ['km/app.json', 'km/auth.json', 'km/employees.json'] },
+      { code: 'en', language: 'en-US', name: 'English', files: ['en/app.json', 'en/auth.json', 'en/employees.json'] }
+    ],
+    defaultLocale: 'km',
+    strategy: 'no_prefix',
+    detectBrowserLanguage: false
   }
 })

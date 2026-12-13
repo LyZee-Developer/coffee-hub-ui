@@ -8,12 +8,17 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "lint": "eslint .",
-    "typecheck": "nuxt typecheck"
+    "typecheck": "nuxt typecheck",
+    "test": "node scripts/run-vitest.mjs run",
+    "test:watch": "node scripts/run-vitest.mjs"
   },
   "dependencies": {
     "@iconify-json/lucide": "^1.2.161",
     "@nuxt/ui": "^4.13.1",
+    "@nuxtjs/i18n": "^10.8.0",
+    "@pinia/nuxt": "^1.0.3",
     "nuxt": "^4.7.1",
+    "pinia": "^4.1.0",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
@@ -22,6 +27,7 @@
     "eslint": "^10.16.0",
     "eslint-plugin-better-tailwindcss": "^4.11.0",
     "typescript": "^6.0.3",
+    "vitest": "^4.1.12",
     "vue-tsc": "^3.3.14"
   }
 }

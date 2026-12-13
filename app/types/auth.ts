@@ -32,4 +32,10 @@ export interface SessionResponse {
   business: BusinessSummary
   shops: ShopSummary[]
   currentShop: ShopSummary | null
+  passwordChangeRequired: boolean
+}
+
+export interface ChangePasswordRequest {
+  currentPassword: string
+  newPassword: string
 }

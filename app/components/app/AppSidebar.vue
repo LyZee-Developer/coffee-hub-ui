@@ -1,0 +1,108 @@
+<template>
+  <UDashboardSidebar
+    collapsible
+    :default-size="15"
+    :min-size="15"
+    :max-size="15"
+    :collapsed-size="4"
+    :ui="{
+      root: 'overflow-hidden transition-[width] duration-200 ease-out motion-reduce:transition-none',
+      body: 'overflow-x-hidden',
+      footer: 'border-t border-default'
+    }"
+  >
+    <template #header="{ collapsed }">
+      <NuxtLink
+        to="/"
+        class="flex min-w-0 items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-primary"
+        :aria-label="t('nav.homeAria')"
+      >
+        <span class="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-inverted">
+          <UIcon
+            name="i-lucide-coffee"
+            class="size-5"
+          />
+        </span>
+        <span
+          v-if="!collapsed"
+          class="truncate font-medium text-highlighted"
+        >
+          Coffee Hub
+        </span>
+      </NuxtLink>
+
+      <UDashboardSidebarCollapse
+        v-if="!collapsed"
+        class="ms-auto"
+      />
+    </template>
+
+    <template #default="{ collapsed }">
+      <UDashboardSidebarCollapse
+        v-if="collapsed"
+        class="mx-auto"
+      />
+
+      <UNavigationMenu
+        :collapsed="collapsed"
+        :items="navigationGroups"
+        orientation="vertical"
+        tooltip
+        :ui="{ list: 'flex flex-col gap-1', link: 'py-2' }"
+      />
+
+      <!-- Settings sits at the bottom, just above the signed-in user (mt-auto pushes it down). -->
+      <UNavigationMenu
+        :collapsed="collapsed"
+        :items="settingsItems"
+        orientation="vertical"
+        tooltip
+        :ui="{ link: 'py-2' }"
+        class="mt-auto"
+      />
+    </template>
+
+    <template #footer="{ collapsed }">
+      <UUser
+        v-if="auth.session"
+        :name="collapsed ? undefined : auth.session.employee.fullName"
+        :description="collapsed ? undefined : roleLabel"
+        :avatar="{ alt: auth.session.employee.fullName }"
+        size="sm"
+        class="min-w-0"
+      />
+    </template>
+  </UDashboardSidebar>
+</template>
+
+<script setup lang="ts">
+// Imports
+import type { NavigationMenuItem } from '@nuxt/ui'
+import { useAuthStore } from '~/store/auth'
+
+// Constants
+const { t } = useI18n()
+const route = useRoute()
+const auth = useAuthStore()
+
+// Computed
+const role = computed(() => auth.session?.employee.role)
+
+const roleLabel = computed(() => (role.value ? t(EMPLOYEE_ROLE_LABELS[role.value]) : ''))
+
+// A computed (not a constant) so the labels change as soon as the language changes.
+// Same pages as the Home cards (utils/NavigationUtils.ts).
+const navigationGroups = computed<NavigationMenuItem[][]>(() => {
+  const links = [HOME_LINK, ...featureLinks(role.value)]
+  const items: NavigationMenuItem[] = links.map(link => ({ label: t(link.labelKey), icon: link.icon, to: link.to }))
+  return [[{ label: t('nav.general'), type: 'label' }, ...items]]
+})
+
+const settingsItems = computed<NavigationMenuItem[]>(() => [{
+  label: t(SETTINGS_LINK.labelKey),
+  icon: SETTINGS_LINK.icon,
+  to: SETTINGS_LINK.to,
+  // Also highlighted on its sub-pages (/settings/display ...), which the menu doesn't do by itself.
+  active: route.path.startsWith(SETTINGS_LINK.to)
+}])
+</script>

@@ -16,10 +16,10 @@
         tabindex="-1"
         class="text-2xl font-medium text-highlighted outline-none"
       >
-        Sign in to Coffee Hub
+        {{ t('login.title') }}
       </h1>
       <p class="mt-1 text-sm text-muted">
-        Use the email your shop owner set up for you.
+        {{ t('login.subtitle') }}
       </p>
     </div>
 
@@ -43,7 +43,7 @@
       variant="outline"
       size="lg"
       block
-      label="Continue with Google"
+      :label="t('login.google')"
       :disabled="busy"
       :aria-busy="status === 'google-submitting' || undefined"
       @click="emit('google')"
@@ -62,7 +62,7 @@
     </UButton>
 
     <USeparator
-      label="or"
+      :label="t('login.or')"
       class="my-5"
     />
 
@@ -78,7 +78,7 @@
     >
       <div class="flex flex-col gap-4">
         <UFormField
-          label="Email"
+          :label="t('login.email')"
           name="email"
           size="lg"
           eager-validation
@@ -113,7 +113,7 @@
 
         <div>
           <UFormField
-            label="Password"
+            :label="t('login.password')"
             name="password"
             size="lg"
             eager-validation
@@ -123,7 +123,7 @@
               :type="showPassword ? 'text' : 'password'"
               variant="soft"
               size="lg"
-              placeholder="Enter your password"
+              :placeholder="t('login.passwordPlaceholder')"
               autocomplete="current-password"
               class="w-full"
               :ui="{ base: 'sm:text-sm/5', trailing: 'pe-1' }"
@@ -136,7 +136,7 @@
                   size="sm"
                   square
                   :icon="showPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"
-                  :aria-label="showPassword ? 'Hide password' : 'Show password'"
+                  :aria-label="showPassword ? t('login.hidePassword') : t('login.showPassword')"
                   :aria-pressed="showPassword"
                   :disabled="busy"
                   class="text-muted hover:bg-accented hover:text-default active:bg-accented"
@@ -166,7 +166,7 @@
               raw
               class="rounded-sm text-caption font-medium text-link underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-              Forgot password?
+              {{ t('login.forgotPassword') }}
             </ULink>
           </div>
         </div>
@@ -178,7 +178,7 @@
         variant="solid"
         size="lg"
         block
-        :label="status === 'submitting' ? 'Signing in' : 'Sign in'"
+        :label="status === 'submitting' ? t('login.signingIn') : t('login.signIn')"
         :loading="status === 'submitting'"
         :disabled="busy"
         :aria-busy="status === 'submitting' || undefined"
@@ -187,7 +187,7 @@
     </UForm>
 
     <p class="mt-6 text-caption text-muted">
-      New staff? Ask your shop owner to add you.
+      {{ t('login.newStaff') }}
     </p>
 
     <p
@@ -227,11 +227,11 @@ export interface LoginFormFieldErrors {
   password?: string
 }
 
-/** Copy from ui-spec section 10, shared with the page's dev preview. */
+/** Translation keys of the field errors (texts in i18n/locales/<code>/auth.json). */
 export const loginFormMessages = {
-  emailRequired: 'Enter your email.',
-  emailInvalid: 'Enter a valid email address.',
-  passwordRequired: 'Enter your password.'
+  emailRequired: 'login.errors.emailRequired',
+  emailInvalid: 'login.errors.emailInvalid',
+  passwordRequired: 'login.errors.passwordRequired'
 } as const
 </script>
 
@@ -240,6 +240,7 @@ export const loginFormMessages = {
 interface BannerConfig {
   color: 'error' | 'info'
   icon: string
+  /** Translation key; bannerView turns it into text. */
   message: string
 }
 
@@ -250,9 +251,7 @@ interface FailureRule {
 
 const props = withDefaults(defineProps<{
   status?: LoginFormStatus
-  /** Supports `v-model:banner`: typing clears the `google-soon` notice (ui-spec B2.3). */
   banner?: LoginFormBanner | null
-  /** `Problem.lockedUntil` (ISO-8601 UTC) for `account-locked`. Without it the no-time copy is shown. */
   lockedUntil?: string | null
   initialEmail?: string
   initialPassword?: string
@@ -276,42 +275,43 @@ const emit = defineEmits<{
 
 defineExpose({ resetAfterFailure })
 
+const { t } = useI18n()
+
 const BANNERS: Record<LoginFormBanner, BannerConfig> = {
   'wrong-credentials': {
     color: 'error',
     icon: 'i-lucide-circle-alert',
-    message: 'Incorrect email or password. Check them and try again.'
+    message: 'login.banners.wrongCredentials'
   },
   'account-locked': {
     color: 'error',
     icon: 'i-lucide-lock',
-    // Fallback only; with a lock end time the message is built in `bannerView`.
-    message: 'Too many failed attempts. This account is locked for 15 minutes. Try again later.'
+    message: 'login.banners.accountLocked'
   },
   'account-disabled': {
     color: 'error',
     icon: 'i-lucide-user-x',
-    message: 'This account can\'t sign in right now. Ask your shop owner.'
+    message: 'login.banners.accountDisabled'
   },
   'server-error': {
     color: 'error',
     icon: 'i-lucide-cloud-off',
-    message: 'We couldn\'t sign you in. Check your connection and try again in a moment.'
+    message: 'login.banners.serverError'
   },
   'google-soon': {
     color: 'info',
     icon: 'i-lucide-info',
-    message: 'Google sign-in is coming soon. Use your email and password.'
+    message: 'login.banners.googleSoon'
   },
   'session-ended': {
     color: 'info',
     icon: 'i-lucide-info',
-    message: 'Your session ended. Sign in again.'
+    message: 'login.banners.sessionEnded'
   },
   'google-not-linked': {
     color: 'error',
     icon: 'i-lucide-circle-alert',
-    message: 'This Google account isn\'t linked to a Coffee Hub user. Ask your shop owner to add you.'
+    message: 'login.banners.googleNotLinked'
   }
 }
 
@@ -361,13 +361,14 @@ const bannerView = computed<BannerConfig | null>(() => {
   if (!props.banner) return null
   const config = BANNERS[props.banner]
   const lockEnd = props.banner === 'account-locked' ? formatLockEnd(props.lockedUntil) : null
-  return lockEnd
-    ? { ...config, message: `Too many failed attempts. This account is locked until ${lockEnd}. Try again then.` }
-    : config
+  const message = lockEnd
+    ? t('login.banners.accountLockedUntil', { time: lockEnd })
+    : t(config.message)
+  return { ...config, message }
 })
 const liveStatus = computed(() => {
-  if (props.status === 'submitting') return 'Signing in'
-  if (props.status === 'google-submitting') return 'Signing in with Google'
+  if (props.status === 'submitting') return t('login.signingIn')
+  if (props.status === 'google-submitting') return t('login.signingInGoogle')
   return ''
 })
 
@@ -414,13 +415,13 @@ function validate(values: Partial<LoginFormValues>): FormError[] {
   const email = values.email?.trim() ?? ''
 
   if (!email) {
-    errors.push({ name: 'email', message: loginFormMessages.emailRequired })
+    errors.push({ name: 'email', message: t(loginFormMessages.emailRequired) })
   } else if (!EMAIL_PATTERN.test(email)) {
-    errors.push({ name: 'email', message: loginFormMessages.emailInvalid })
+    errors.push({ name: 'email', message: t(loginFormMessages.emailInvalid) })
   }
 
   if (!values.password) {
-    errors.push({ name: 'password', message: loginFormMessages.passwordRequired })
+    errors.push({ name: 'password', message: t(loginFormMessages.passwordRequired) })
   }
 
   return errors

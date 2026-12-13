@@ -1,9 +1,3 @@
-<!--
-  Shop picker panel content for /select-shop: greeting, list of shops, signed-in footer.
-  Presentational: props in, events out. No API calls, no store. Used inside the `auth` layout panel.
-  Spec: docs/features/01-authentication/ui-spec.md section B3.
-  Auto-imported as <AuthShopPicker>.
--->
 <template>
   <div>
     <!-- Loading: skeletons in the real shape (B3.4) -->
@@ -23,7 +17,7 @@
         />
       </div>
       <p class="sr-only">
-        Loading your shops
+        {{ t('shopPicker.loading') }}
       </p>
     </template>
 
@@ -38,16 +32,16 @@
         tabindex="-1"
         class="mt-3 text-2xl font-medium text-highlighted outline-none"
       >
-        No shops yet
+        {{ t('shopPicker.emptyTitle') }}
       </h1>
       <p class="mt-1 text-sm text-muted">
-        You aren't assigned to any shop. Ask your shop owner to add you to one.
+        {{ t('shopPicker.emptyText') }}
       </p>
       <p
         v-if="email"
         class="mt-6 truncate text-caption text-muted"
       >
-        Signed in as {{ email }}
+        {{ t('common.signedInAs', { email }) }}
       </p>
       <UButton
         type="button"
@@ -55,7 +49,7 @@
         variant="soft"
         size="lg"
         block
-        :label="signingOut ? 'Signing out' : 'Sign out'"
+        :label="signingOut ? t('common.signingOut') : t('common.signOut')"
         :loading="signingOut"
         :aria-busy="signingOut || undefined"
         :class="email ? 'mt-3' : 'mt-6'"
@@ -71,13 +65,13 @@
           tabindex="-1"
           class="truncate text-2xl font-medium text-highlighted outline-none"
         >
-          {{ fullName ? `Hello, ${fullName}` : 'Choose a shop' }}
+          {{ fullName ? t('shopPicker.hello', { name: fullName }) : t('shopPicker.title') }}
         </h1>
         <p
           :id="instructionId"
           class="mt-1 text-sm text-muted"
         >
-          Choose the shop you're working at.
+          {{ t('shopPicker.instruction') }}
         </p>
       </div>
 
@@ -101,7 +95,7 @@
         variant="soft"
         size="lg"
         icon="i-lucide-rotate-cw"
-        label="Try again"
+        :label="t('common.tryAgain')"
         class="mt-3"
         @click="emit('retry')"
       />
@@ -122,7 +116,7 @@
           <button
             type="button"
             :title="shop.name"
-            :aria-label="shop.id === currentShopId ? `${shop.name}, current shop` : undefined"
+            :aria-label="shop.id === currentShopId ? t('shopPicker.currentShopAria', { name: shop.name }) : undefined"
             :aria-current="shop.id === currentShopId || undefined"
             :aria-busy="shop.id === activeShopId || undefined"
             :aria-disabled="isSelecting || signingOut || undefined"
@@ -147,7 +141,7 @@
               v-if="shop.id === currentShopId"
               color="neutral"
               variant="soft"
-              label="Current"
+              :label="t('shopPicker.current')"
               class="bg-default"
             />
             <UIcon
@@ -167,14 +161,14 @@
           v-if="email"
           class="truncate text-caption text-muted"
         >
-          Signed in as {{ email }}
+          {{ t('common.signedInAs', { email }) }}
         </p>
         <UButton
           type="button"
           color="neutral"
           variant="link"
           size="sm"
-          :label="signingOut ? 'Signing out' : 'Sign out'"
+          :label="signingOut ? t('common.signingOut') : t('common.signOut')"
           :loading="signingOut"
           :disabled="isSelecting"
           :aria-busy="signingOut || undefined"
@@ -231,12 +225,15 @@ const emit = defineEmits<{
   'sign-out': []
 }>()
 
+const { t } = useI18n()
+
+/** Translation keys (texts in i18n/locales/<code>/auth.json). */
 const ERROR_MESSAGES: Record<ShopPickerError, string> = {
-  'select-failed': 'We couldn\'t open that shop. Try again.',
-  'shop-not-allowed': 'You don\'t have access to that shop. Choose another one, or ask your shop owner.'
+  'select-failed': 'shopPicker.errors.selectFailed',
+  'shop-not-allowed': 'shopPicker.errors.shopNotAllowed'
 }
 
-const LOAD_ERROR_MESSAGE = 'We couldn\'t load your shops. Check your connection and try again.'
+const LOAD_ERROR_MESSAGE = 'shopPicker.errors.loadFailed'
 
 // Above this many rows the list scrolls inside the panel from sm up (B3.6)
 const SCROLL_AFTER = 8
@@ -255,16 +252,16 @@ const isLong = computed(() => props.shops.length > SCROLL_AFTER)
 const sortedShops = computed(() => [...props.shops].sort((a, b) => a.name.localeCompare(b.name)))
 
 const errorMessage = computed(() => {
-  if (props.status === 'error') return LOAD_ERROR_MESSAGE
-  if (props.status === 'ready' && props.error) return ERROR_MESSAGES[props.error]
+  if (props.status === 'error') return t(LOAD_ERROR_MESSAGE)
+  if (props.status === 'ready' && props.error) return t(ERROR_MESSAGES[props.error])
   return ''
 })
 
 const liveStatus = computed(() => {
-  if (props.signingOut) return 'Signing out'
+  if (props.signingOut) return t('common.signingOut')
   if (!isSelecting.value) return ''
   const shop = props.shops.find(item => item.id === props.selectingShopId)
-  return shop ? `Opening ${shop.name}` : ''
+  return shop ? t('shopPicker.opening', { name: shop.name }) : ''
 })
 
 // Watchers

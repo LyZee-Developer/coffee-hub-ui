@@ -1,0 +1,115 @@
+{
+  "pageTitle": "{page} - Coffee Hub",
+  "common": {
+    "signOut": "Sign out",
+    "signingOut": "Signing out",
+    "signedInAs": "Signed in as {email}",
+    "tryAgain": "Try again",
+    "backToHome": "Back to home"
+  },
+  "language": {
+    "change": "Change language"
+  },
+  "roles": {
+    "owner": "Owner",
+    "manager": "Manager",
+    "cashier": "Cashier"
+  },
+  "nav": {
+    "general": "General",
+    "home": "Home",
+    "homeAria": "Coffee Hub home",
+    "employees": "Employees",
+    "orders": "Orders",
+    "menu": "Menu",
+    "inventory": "Inventory",
+    "reports": "Reports",
+    "settings": "Settings"
+  },
+  "header": {
+    "chooseShop": "Choose shop",
+    "currentShopSwitch": "Current shop: {name}. Switch shop",
+    "switchShop": "Switch shop",
+    "openProfileMenu": "Open profile menu"
+  },
+  "comingSoon": {
+    "title": "{page} is coming soon",
+    "description": "We're building this part of Coffee Hub. It will show up here when it's ready."
+  },
+  "home": {
+    "greeting": {
+      "morning": "Good morning, {name}",
+      "afternoon": "Good afternoon, {name}",
+      "evening": "Good evening, {name}"
+    },
+    "workingAt": "Working at {shop} today",
+    "quickAccess": "Quick access",
+    "encouragements": [
+      "Every cup you make brightens someone's day. ☕😊",
+      "A warm smile makes the coffee taste even better. 😄✨",
+      "Thank you for the care you put into your work. 🙏💛",
+      "Great teams brew great coffee, and you're part of one. 🤝☕",
+      "Take a deep breath. You're doing great today. 🌿😌"
+    ],
+    "cards": {
+      "home": "Your start page",
+      "employees": "Add staff, set their roles and shops",
+      "orders": "Take and follow customer orders",
+      "menu": "Drinks, food and prices",
+      "inventory": "Coffee beans, milk and supplies",
+      "reports": "Sales and daily totals"
+    },
+    "today": "{weekday}, {day} {month}",
+    "weekdays": [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
+    "months": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ],
+    "am": "AM",
+    "pm": "PM"
+  },
+  "settings": {
+    "subtitle": "Set up how Coffee Hub works for you and your shop.",
+    "backToSettings": "Back to settings",
+    "password": {
+      "title": "Change password",
+      "description": "Update the password you use to sign in"
+    },
+    "shifts": {
+      "title": "Shift settings",
+      "description": "Shift times and who works when"
+    },
+    "shop": {
+      "title": "Shop details",
+      "description": "Name, address and opening hours"
+    },
+    "display": {
+      "title": "Language and display",
+      "description": "Language, and light or dark mode",
+      "savedOnDevice": "These choices are saved on this device.",
+      "language": "Language",
+      "theme": "Appearance",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "Same as device"
+    }
+  }
+}
