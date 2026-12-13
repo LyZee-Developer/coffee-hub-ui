@@ -54,6 +54,7 @@ const PLACEHOLDER_ACCOUNT: PlaceholderAccount = {
   role: 'MANAGER',
   shopName: 'Riverside',
   shopCount: 2
+  
 }
 
 const DEFAULT_PREVIEW: PreviewState = { status: 'ready', signingOut: false, account: {} }
