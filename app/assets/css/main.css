@@ -1,0 +1,212 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+/*
+ * Coffee Hub theme. Source of truth: docs/design/design-system.md (sections 2-4).
+ * Hex values live only in this file. Components use semantic classes
+ * (bg-default, text-muted, bg-primary, text-link, bg-canvas ...).
+ */
+
+/*
+ * Colour scales. `static` so every step is emitted: Nuxt UI's colour plugin reads
+ * var(--color-<scale>-<step>) at runtime for the aliases set in app.config.ts.
+ */
+@theme static {
+  /* neutral: ash */
+  --color-ash-50: #FAFAFA;
+  --color-ash-100: #F5F5F5;
+  --color-ash-200: #F2F2F2;
+  --color-ash-300: #E8E8E8;
+  --color-ash-400: #B3B3B3;
+  --color-ash-500: #7F7F7F;
+  --color-ash-600: #6B6B6B;
+  --color-ash-700: #4A4A4A;
+  --color-ash-800: #2E2E2E;
+  --color-ash-900: #171717;
+  --color-ash-950: #030303;
+
+  /* primary: brand */
+  --color-brand-50: #EFF7FF;
+  --color-brand-100: #DBEDFF;
+  --color-brand-200: #BFDFFF;
+  --color-brand-300: #94CBFF;
+  --color-brand-400: #69B5FF;
+  --color-brand-500: #1E90FF;
+  --color-brand-600: #1673E0;
+  --color-brand-700: #1259B8;
+  --color-brand-800: #134A94;
+  --color-brand-900: #153F77;
+  --color-brand-950: #0E274A;
+
+  /* success: moss */
+  --color-moss-50: #F0FAF4;
+  --color-moss-100: #DAF2E3;
+  --color-moss-200: #B8E4CA;
+  --color-moss-300: #8BD0A9;
+  --color-moss-400: #55B882;
+  --color-moss-500: #2E9E64;
+  --color-moss-600: #228050;
+  --color-moss-700: #1E6641;
+  --color-moss-800: #1B5136;
+  --color-moss-900: #17422D;
+  --color-moss-950: #0B2619;
+
+  /* warning: ochre */
+  --color-ochre-50: #FFF8EB;
+  --color-ochre-100: #FDEFCF;
+  --color-ochre-200: #FAE0A0;
+  --color-ochre-300: #F5CC6B;
+  --color-ochre-400: #EEB43A;
+  --color-ochre-500: #D49A1C;
+  --color-ochre-600: #9A6408;
+  --color-ochre-700: #7D5006;
+  --color-ochre-800: #66420A;
+  --color-ochre-900: #54370C;
+  --color-ochre-950: #301D04;
+
+  /* error: brick */
+  --color-brick-50: #FEF2F1;
+  --color-brick-100: #FDE3E1;
+  --color-brick-200: #FBCAC6;
+  --color-brick-300: #F6A59F;
+  --color-brick-400: #EE7770;
+  --color-brick-500: #DE4A43;
+  --color-brick-600: #C13530;
+  --color-brick-700: #9E2B27;
+  --color-brick-800: #832623;
+  --color-brick-900: #6C2422;
+  --color-brick-950: #3B0F0E;
+
+  /* info: steel (grey-teal, deliberately not the brand blue) */
+  --color-steel-50: #F0F7FA;
+  --color-steel-100: #DCEBF2;
+  --color-steel-200: #BDD9E6;
+  --color-steel-300: #94C0D3;
+  --color-steel-400: #66A3BE;
+  --color-steel-500: #3F86A5;
+  --color-steel-600: #2F6E8A;
+  --color-steel-700: #285A71;
+  --color-steel-800: #244A5C;
+  --color-steel-900: #213F4D;
+  --color-steel-950: #122833;
+}
+
+@theme {
+  /* Type (design system 3.1, 3.2). Satoshi is loaded by @nuxt/fonts (nuxt.config.ts). */
+  --font-sans: "Satoshi", "Figtree", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1rem;
+  --text-sm--line-height: 1.5;
+  --text-base--line-height: 1.25rem;
+  --text-lg--line-height: 1.375rem;
+  --text-2xl--line-height: 1.75rem;
+
+  /* Radius (design system 4.1, A6). Declared here so they win over Nuxt UI's
+     multipliers of --ui-radius, which cannot give both 8px and 12px. */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 12px;
+
+  /* Motion (design system 4.5): 150ms ease-out, keyframes come from Nuxt UI */
+  --animate-fade-in: fade-in 150ms ease-out;
+}
+
+/* Light theme (unlayered so it wins over Nuxt UI's @layer theme defaults) */
+:root {
+  --ui-canvas: #F2F2F2;
+
+  --ui-bg: #FFFFFF;
+  --ui-bg-muted: #FAFAFA;
+  --ui-bg-elevated: #F5F5F5;
+  --ui-bg-accented: #E8E8E8;
+  --ui-bg-inverted: #030303;
+
+  --ui-border: #E8E8E8;
+  --ui-border-muted: #F2F2F2;
+  --ui-border-accented: #B3B3B3;
+  --ui-border-inverted: #030303;
+
+  --ui-text-dimmed: #7F7F7F;
+  --ui-text-muted: #6B6B6B;
+  --ui-text-toned: #4A4A4A;
+  --ui-text: #2E2E2E;
+  --ui-text-highlighted: #030303;
+  --ui-text-inverted: #FFFFFF;
+
+  --ui-radius: 0.5rem;
+
+  /* Primary FILL is the exact brand blue #1E90FF (A1, owner decision 2026-12-13).
+     Links and primary-coloured text use --ui-link (brand-600, AA on white). */
+  --ui-primary: var(--ui-color-primary-500);
+  --ui-link: var(--ui-color-primary-600);
+  --ui-success: var(--ui-color-success-600);
+  --ui-info: var(--ui-color-info-600);
+  --ui-warning: var(--ui-color-warning-600);
+  --ui-error: var(--ui-color-error-600);
+
+  /* Shadows (design system 4.2) */
+  --ui-shadow-raised: 0 2px 8px rgb(3 3 3 / 0.08);
+  --ui-shadow-hover: 0 1px 4px rgb(3 3 3 / 0.05);
+  --ui-shadow-floating: 0 2px 16px rgb(3 3 3 / 0.08);
+  --ui-shadow-primary: inset 0 1px 1px var(--ui-color-primary-400), 0 2px 8px rgb(3 3 3 / 0.16);
+}
+
+/* Dark theme (design system section 5): near-black neutral, surfaces step lighter as they rise */
+.dark {
+  --ui-canvas: #0E0E0E;
+
+  --ui-bg: #171717;
+  --ui-bg-muted: #1C1C1C;
+  --ui-bg-elevated: #232323;
+  --ui-bg-accented: #2E2E2E;
+  --ui-bg-inverted: #F2F2F2;
+
+  --ui-border: #2E2E2E;
+  --ui-border-muted: #232323;
+  --ui-border-accented: #3D3D3D;
+  --ui-border-inverted: #F2F2F2;
+
+  --ui-text-dimmed: #7F7F7F;
+  --ui-text-muted: #B3B3B3;
+  --ui-text-toned: #E8E8E8;
+  --ui-text: #F2F2F2;
+  --ui-text-highlighted: #FFFFFF;
+  --ui-text-inverted: #030303;
+
+  --ui-primary: var(--ui-color-primary-400);
+  --ui-link: var(--ui-color-primary-400);
+  --ui-success: var(--ui-color-success-400);
+  --ui-info: var(--ui-color-info-400);
+  --ui-warning: var(--ui-color-warning-400);
+  --ui-error: var(--ui-color-error-400);
+
+  --ui-shadow-raised: 0 1px 2px rgb(0 0 0 / 0.5);
+  --ui-shadow-hover: none;
+  --ui-shadow-floating: 0 4px 24px rgb(0 0 0 / 0.5);
+  --ui-shadow-primary: inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+
+/* Utilities that follow the colour mode: bg-canvas, text-link, shadow-raised/-hover/-floating/-primary */
+@theme inline {
+  --color-canvas: var(--ui-canvas);
+  --color-link: var(--ui-link);
+
+  --shadow-raised: var(--ui-shadow-raised);
+  --shadow-hover: var(--ui-shadow-hover);
+  --shadow-floating: var(--ui-shadow-floating);
+  --shadow-primary: var(--ui-shadow-primary);
+}
+
+@layer base {
+  html {
+    letter-spacing: -0.1px;
+  }
+
+  body {
+    font-size: 14px;
+    line-height: 21px;
+    font-weight: 400;
+  }
+}
