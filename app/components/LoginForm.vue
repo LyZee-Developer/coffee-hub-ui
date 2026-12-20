@@ -1,5 +1,5 @@
 <!--
-  Sign-in panel content: heading, banner, Google button, email/password form.
+  Sign-in panel content: heading, banner, Google button, username/password form.
   Presentational: props in, events out. No API calls, no store.
   Spec: docs/features/01-authentication/ui-spec.md sections 3-10 and part B (B2).
 
@@ -78,19 +78,18 @@
     >
       <div class="flex flex-col gap-4">
         <UFormField
-          :label="t('login.email')"
-          name="email"
+          :label="t('login.username')"
+          name="username"
           size="lg"
           eager-validation
         >
           <UInput
-            v-model="state.email"
-            type="email"
+            v-model="state.username"
+            type="text"
             variant="soft"
             size="lg"
-            placeholder="name@example.com"
-            autocomplete="email"
-            inputmode="email"
+            :placeholder="t('login.usernamePlaceholder')"
+            autocomplete="username"
             autocapitalize="none"
             spellcheck="false"
             class="w-full"
@@ -218,19 +217,19 @@ export type LoginFormBanner
     | 'google-not-linked'
 
 export interface LoginFormValues {
-  email: string
+  username: string
   password: string
 }
 
 export interface LoginFormFieldErrors {
-  email?: string
+  username?: string
   password?: string
 }
 
 /** Translation keys of the field errors (texts in i18n/locales/<code>/auth.json). */
 export const loginFormMessages = {
-  emailRequired: 'login.errors.emailRequired',
-  emailInvalid: 'login.errors.emailInvalid',
+  usernameRequired: 'login.errors.usernameRequired',
+  usernameInvalid: 'login.errors.usernameInvalid',
   passwordRequired: 'login.errors.passwordRequired'
 } as const
 </script>
@@ -253,7 +252,7 @@ const props = withDefaults(defineProps<{
   status?: LoginFormStatus
   banner?: LoginFormBanner | null
   lockedUntil?: string | null
-  initialEmail?: string
+  initialUsername?: string
   initialPassword?: string
   initialShowPassword?: boolean
   initialErrors?: LoginFormFieldErrors
@@ -261,7 +260,7 @@ const props = withDefaults(defineProps<{
   status: 'idle',
   banner: null,
   lockedUntil: null,
-  initialEmail: '',
+  initialUsername: '',
   initialPassword: '',
   initialShowPassword: false,
   initialErrors: () => ({})
@@ -323,8 +322,8 @@ const FAILURE_RULES: Partial<Record<LoginFormBanner, FailureRule>> = {
   'server-error': { clearPassword: false, focus: 'submit' }
 }
 
-// Simple something@something.tld check; the server decides the rest (part B).
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+// Username rule from the Organisation contract (login): 3-50 letters, digits, dot, underscore or dash.
+const USERNAME_PATTERN = /^[A-Za-z0-9._-]{3,50}$/
 
 const form = useTemplateRef('form')
 const root = useTemplateRef('root')
@@ -345,7 +344,7 @@ onMounted(() => {
 
 // Refs
 const state = reactive<LoginFormValues>({
-  email: props.initialEmail,
+  username: props.initialUsername,
   password: props.initialPassword
 })
 const showPassword = ref(props.initialShowPassword)
@@ -388,14 +387,14 @@ watch(busy, async (isBusy) => {
 })
 
 // Typing in either field clears the "Google sign-in is coming soon" notice (ui-spec B2.3).
-watch(() => [state.email, state.password], () => {
+watch(() => [state.username, state.password], () => {
   if (props.banner === 'google-soon') emit('update:banner', null)
 })
 
 // Functions
 function onSubmit(event: FormSubmitEvent<LoginFormValues>) {
   attempted.value = false
-  emit('submit', { email: event.data.email.trim(), password: event.data.password })
+  emit('submit', { username: event.data.username.trim(), password: event.data.password })
 }
 
 async function onError(event: FormErrorEvent) {
@@ -412,12 +411,12 @@ async function onError(event: FormErrorEvent) {
 
 function validate(values: Partial<LoginFormValues>): FormError[] {
   const errors: FormError[] = []
-  const email = values.email?.trim() ?? ''
+  const username = values.username?.trim() ?? ''
 
-  if (!email) {
-    errors.push({ name: 'email', message: t(loginFormMessages.emailRequired) })
-  } else if (!EMAIL_PATTERN.test(email)) {
-    errors.push({ name: 'email', message: t(loginFormMessages.emailInvalid) })
+  if (!username) {
+    errors.push({ name: 'username', message: t(loginFormMessages.usernameRequired) })
+  } else if (!USERNAME_PATTERN.test(username)) {
+    errors.push({ name: 'username', message: t(loginFormMessages.usernameInvalid) })
   }
 
   if (!values.password) {

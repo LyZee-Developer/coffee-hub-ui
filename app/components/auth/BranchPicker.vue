@@ -23,12 +23,12 @@
       <p class="mt-1 text-sm text-muted">
         {{ t('branchPicker.emptyText') }}
       </p>
-      <p v-if="email" class="mt-6 truncate text-caption text-muted">
-        {{ t('common.signedInAs', { email }) }}
+      <p v-if="username" class="mt-6 truncate text-caption text-muted">
+        {{ t('common.signedInAs', { username }) }}
       </p>
       <UButton type="button" color="neutral" variant="soft" size="lg" block
         :label="signingOut ? t('common.signingOut') : t('common.signOut')" :loading="signingOut"
-        :aria-busy="signingOut || undefined" :class="email ? 'mt-3' : 'mt-6'" @click="onSignOut" />
+        :aria-busy="signingOut || undefined" :class="username ? 'mt-3' : 'mt-6'" @click="onSignOut" />
     </template>
 
     <!-- Ready, selecting, select error, load error -->
@@ -56,8 +56,8 @@
         isLong && 'sm:-mx-1 sm:-mb-1 sm:mt-5 sm:max-h-104 sm:overflow-y-auto sm:overscroll-contain sm:p-1'
       ]">
         <li v-for="branch in sortedBranches" :key="branch.id">
-          <button type="button" :title="branch.name"
-            :aria-label="branch.id === currentBranchId ? t('branchPicker.currentBranchAria', { name: branch.name }) : undefined"
+          <button type="button" :title="branchLabel(branch)"
+            :aria-label="branch.id === currentBranchId ? t('branchPicker.currentBranchAria', { name: branchLabel(branch) }) : undefined"
             :aria-current="branch.id === currentBranchId || undefined"
             :aria-busy="branch.id === activeBranchId || undefined"
             :aria-disabled="isSelecting || signingOut || undefined" :class="[
@@ -68,10 +68,10 @@
             ]" @click="onSelect(branch)">
             <span aria-hidden="true"
               class="flex size-8 shrink-0 items-center justify-center rounded-md bg-default text-caption font-medium text-default ring-1 ring-default">
-              {{ initials(branch.name) }}
+              {{ initials(branchLabel(branch)) }}
             </span>
             <span class="min-w-0 flex-1 truncate text-sm font-medium text-highlighted">
-              {{ branch.name }}
+              {{ branchLabel(branch) }}
             </span>
             <UBadge v-if="branch.id === currentBranchId" color="neutral" variant="soft"
               :label="t('branchPicker.current')" class="bg-default" />
@@ -84,8 +84,8 @@
       </ul>
 
       <div class="mt-6">
-        <p v-if="email" class="truncate text-caption text-muted">
-          {{ t('common.signedInAs', { email }) }}
+        <p v-if="username" class="truncate text-caption text-muted">
+          {{ t('common.signedInAs', { username }) }}
         </p>
         <UButton type="button" color="neutral" variant="link" size="sm"
           :label="signingOut ? t('common.signingOut') : t('common.signOut')" :loading="signingOut"
@@ -114,7 +114,7 @@ export type BranchPickerError = 'select-failed' | 'branch-not-allowed'
 // Constants
 const props = withDefaults(defineProps<{
   fullName?: string
-  email?: string
+  username?: string
   branches?: BranchSummary[]
   currentBranchId?: number | null
   /** 'error' = the list could not be loaded. A failed selection is `status: 'ready'` plus `error`. */
@@ -124,7 +124,7 @@ const props = withDefaults(defineProps<{
   signingOut?: boolean
 }>(), {
   fullName: '',
-  email: '',
+  username: '',
   branches: () => [],
   currentBranchId: null,
   status: 'ready',
@@ -139,7 +139,7 @@ const emit = defineEmits<{
   'sign-out': []
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 /** Translation keys (texts in i18n/locales/<code>/auth.json). */
 const ERROR_MESSAGES: Record<BranchPickerError, string> = {
@@ -162,8 +162,8 @@ const activeBranchId = computed(() => (isSelecting.value ? props.selectingBranch
 const isEmpty = computed(() => props.status === 'ready' && props.branches.length === 0)
 const isLong = computed(() => props.branches.length > SCROLL_AFTER)
 
-// The API sends branches sorted by name; sort again as a safeguard (B12.1). The current branch is not moved.
-const sortedBranches = computed(() => [...props.branches].sort((a, b) => a.name.localeCompare(b.name)))
+// The API sends branches sorted by code; the list is sorted by the shown name (B12.1). The current branch is not moved.
+const sortedBranches = computed(() => [...props.branches].sort((a, b) => branchLabel(a).localeCompare(branchLabel(b))))
 
 const errorMessage = computed(() => {
   if (props.status === 'error') return t(LOAD_ERROR_MESSAGE)
@@ -175,7 +175,7 @@ const liveStatus = computed(() => {
   if (props.signingOut) return t('common.signingOut')
   if (!isSelecting.value) return ''
   const branch = props.branches.find(item => item.id === props.selectingBranchId)
-  return branch ? t('branchPicker.opening', { name: branch.name }) : ''
+  return branch ? t('branchPicker.opening', { name: branchLabel(branch) }) : ''
 })
 
 // Watchers
@@ -187,6 +187,11 @@ watch(heading, (element, previous) => {
 }, { flush: 'post' })
 
 // Functions
+/** Khmer or English branch name for the current language. */
+function branchLabel(branch: BranchSummary): string {
+  return pickLocalizedName(branch.name, branch.nameEn, locale.value)
+}
+
 function onSelect(branch: BranchSummary) {
   // aria-disabled (not native disabled) keeps focus on the pressed row, so ignore presses here.
   if (isLocked.value) return

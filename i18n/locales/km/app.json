@@ -3,18 +3,13 @@
   "common": {
     "signOut": "ចាកចេញ",
     "signingOut": "កំពុងចាកចេញ",
-    "signedInAs": "បានចូលជា {email}",
+    "signedInAs": "បានចូលជា {username}",
     "tryAgain": "ព្យាយាមម្ដងទៀត",
     "backToHome": "ត្រឡប់ទៅទំព័រដើម",
     "accountLoadFailed": "យើងមិនអាចផ្ទុកគណនីរបស់អ្នកបានទេ។ សូមពិនិត្យការតភ្ជាប់ ហើយព្យាយាមម្ដងទៀត។"
   },
   "language": {
     "change": "ប្ដូរភាសា"
-  },
-  "roles": {
-    "owner": "ម្ចាស់",
-    "manager": "អ្នកគ្រប់គ្រង",
-    "cashier": "អ្នកគិតលុយ"
   },
   "nav": {
     "general": "ទូទៅ",

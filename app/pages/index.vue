@@ -8,7 +8,7 @@
         </h1>
         <p v-if="auth.currentBranch" class="mt-1 flex items-center gap-1.5 text-sm text-toned">
           <UIcon name="i-lucide-store" class="size-4" />
-          {{ t('home.workingAt', { branch: auth.currentBranch.name }) }}
+          {{ t('home.workingAt', { branch: branchName }) }}
         </p>
 
         <AppTypingText :texts="encouragements"
@@ -46,7 +46,7 @@
 <script setup lang="ts">
 import { useAuthStore } from '~/store/auth'
 
-const { t, tm, rt } = useI18n()
+const { t, tm, rt, locale } = useI18n()
 
 useHead({ title: () => t('pageTitle', { page: t('nav.home') }) })
 
@@ -71,8 +71,15 @@ onBeforeUnmount(() => clearInterval(clockTimer))
 const now = ref(new Date())
 
 const greeting = computed(() => {
-  const name = auth.session?.employee.fullName ?? ''
+  const employee = auth.session?.employee
+  const name = employee ? pickLocalizedName(employee.fullName, employee.fullNameEn, locale.value) : ''
   return t(`home.greeting.${getPartOfDay(now.value)}`, { name })
+})
+
+/** Current branch name in the current language. */
+const branchName = computed(() => {
+  const branch = auth.currentBranch
+  return branch ? pickLocalizedName(branch.name, branch.nameEn, locale.value) : ''
 })
 
 const clock = computed(() => getClock12Parts(now.value))
@@ -87,7 +94,7 @@ const todayText = computed(() => {
 
 const encouragements = computed(() => translatedList('home.encouragements'))
 
-const cards = computed(() => featureLinks(auth.session?.employee.role).map(link => ({
+const cards = computed(() => featureLinks(auth.session?.employee.role.code).map(link => ({
   to: link.to,
   icon: link.icon,
   label: t(link.labelKey),

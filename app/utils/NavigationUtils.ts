@@ -1,5 +1,5 @@
-import type { EmployeeRole } from '~/types/auth'
-import { canManageEmployees } from './PermissionUtils'
+import { isOwner } from './PermissionUtils'
+import type { MaybeRole } from './PermissionUtils'
 import {
   DASHBOARD_LINK,
   EMPLOYEE_REPORT_LINK,
@@ -35,8 +35,8 @@ export function isInLinkSection(link: AppLink, path: string): boolean {
  * The cards on the Reports page that this role may open.
  * @example reportSections('CASHIER').map(link => link.to) // ['/reports/sales']
  */
-export function reportSections(role: EmployeeRole | null | undefined): AppLink[] {
-  if (canManageEmployees(role)) {
+export function reportSections(role: MaybeRole): AppLink[] {
+  if (isOwner(role)) {
     return [EMPLOYEE_REPORT_LINK, SALE_REPORT_LINK]
   }
   return [SALE_REPORT_LINK]
@@ -46,9 +46,9 @@ export function reportSections(role: EmployeeRole | null | undefined): AppLink[]
  * Feature pages this role may open (Home not included), in menu order.
  * @example featureLinks('CASHIER').map(link => link.to) // ['/sales', '/products', '/reports']
  */
-export function featureLinks(role: EmployeeRole | null | undefined): AppLink[] {
+export function featureLinks(role: MaybeRole): AppLink[] {
   const links: AppLink[] = []
-  if (canManageEmployees(role)) {
+  if (isOwner(role)) {
     links.push(DASHBOARD_LINK, HR_LINK)
   }
   return [...links, ...SHARED_LINKS]

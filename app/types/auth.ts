@@ -1,9 +1,9 @@
 import type { BranchSummary } from './branch'
 
-export type EmployeeRole = 'OWNER' | 'MANAGER' | 'CASHIER'
+/** Auth types, mirroring docs/features/04-organisation/api-contract.md (SessionResponse and friends). */
 
 export interface LoginRequest {
-  email: string
+  username: string
   password: string
 }
 
@@ -11,28 +11,33 @@ export interface CurrentBranchRequest {
   branchId: number
 }
 
-export interface EmployeeSummary {
+export interface RoleSummary {
   id: number
-  fullName: string
-  email: string
-  phone: string | null
-  role: EmployeeRole
+  /** Role code such as 'OWNER'. Roles are data (a table), so this is any string, not a fixed list. */
+  code: string
+  name: string
+  nameEn: string | null
 }
 
-export interface BusinessSummary {
+export interface EmployeeSummary {
   id: number
+  employeeCode: string
+  fullName: string
+  fullNameEn: string | null
+  username: string
+  role: RoleSummary
+}
+
+/** One company per installation, so there is no id. */
+export interface BusinessSummary {
   name: string
+  nameEn: string | null
 }
 
 export interface SessionResponse {
   employee: EmployeeSummary
-  business: BusinessSummary
+  /** null until the owner saves the business settings for the first time. */
+  business: BusinessSummary | null
   branches: BranchSummary[]
   currentBranch: BranchSummary | null
-  passwordChangeRequired: boolean
-}
-
-export interface ChangePasswordRequest {
-  currentPassword: string
-  newPassword: string
 }

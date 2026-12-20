@@ -1,7 +1,7 @@
 <template>
   <AuthBranchPicker
-    :full-name="auth.session?.employee.fullName"
-    :email="auth.session?.employee.email"
+    :full-name="fullName"
+    :username="auth.session?.employee.username"
     :branches="auth.session?.branches"
     :current-branch-id="auth.currentBranch?.id ?? null"
     :status="status"
@@ -22,7 +22,7 @@ import type { BranchPickerError, BranchPickerStatus } from '~/components/auth/Br
 // Constants
 definePageMeta({ layout: 'auth' })
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 useHead({ title: () => t('pageTitle', { page: t('branchPicker.title') }) })
 
@@ -35,6 +35,11 @@ const error = ref<BranchPickerError | null>(null)
 const signingOut = ref(false)
 
 // Computed
+const fullName = computed(() => {
+  const employee = auth.session?.employee
+  return employee ? pickLocalizedName(employee.fullName, employee.fullNameEn, locale.value) : ''
+})
+
 const status = computed<BranchPickerStatus>(() => {
   if (loading.value) return 'loading'
   if (!auth.session) return 'error'

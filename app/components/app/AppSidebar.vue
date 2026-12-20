@@ -68,9 +68,9 @@
       #footer="{ collapsed }"
     >
       <UUser
-        :name="collapsed ? undefined : auth.session.employee.fullName"
+        :name="collapsed ? undefined : employeeName"
         :description="collapsed ? undefined : roleLabel"
-        :avatar="{ alt: auth.session.employee.fullName }"
+        :avatar="{ alt: employeeName }"
         size="sm"
         class="min-w-0"
       />
@@ -85,19 +85,24 @@ import { useAuthStore } from '~/store/auth'
 import { HOME_LINK, SETTINGS_LINK } from '~/constant/NavigationConstant'
 
 // Constants
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const auth = useAuthStore()
 
 // Computed
 const role = computed(() => auth.session?.employee.role)
 
-const roleLabel = computed(() => (role.value ? t(EMPLOYEE_ROLE_LABELS[role.value]) : ''))
+const roleLabel = computed(() => (role.value ? pickLocalizedName(role.value.name, role.value.nameEn, locale.value) : ''))
+
+const employeeName = computed(() => {
+  const employee = auth.session?.employee
+  return employee ? pickLocalizedName(employee.fullName, employee.fullNameEn, locale.value) : ''
+})
 
 // A computed (not a constant) so the labels change as soon as the language changes.
 // Same pages as the Home cards (constant/NavigationConstant.ts).
 const navigationGroups = computed<NavigationMenuItem[][]>(() => {
-  const links = [HOME_LINK, ...featureLinks(role.value)]
+  const links = [HOME_LINK, ...featureLinks(role.value?.code)]
   const items: NavigationMenuItem[] = links.map(link => ({
     label: t(link.labelKey),
     icon: link.icon,

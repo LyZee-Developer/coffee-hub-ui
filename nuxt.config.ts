@@ -64,13 +64,13 @@ export default defineNuxtConfig({
   },
 
   // Khmer and English (owner's choice 2026-12-13). Texts live in i18n/locales/<code>/<area>.json,
-  // one file per area (app shell, sign-in screens, employees) so a feature edits only its own file.
+  // one file per area (app shell, sign-in screens) so a feature edits only its own file.
   // Khmer is the default; the chosen language is saved on the device (see composables/useAppLocale.ts).
   // No URL prefix: /employees stays /employees in both languages.
   i18n: {
     locales: [
-      { code: 'km', language: 'km-KH', name: 'ខ្មែរ', files: ['km/app.json', 'km/auth.json', 'km/employees.json'] },
-      { code: 'en', language: 'en-US', name: 'English', files: ['en/app.json', 'en/auth.json', 'en/employees.json'] }
+      { code: 'km', language: 'km-KH', name: 'ខ្មែរ', files: ['km/app.json', 'km/auth.json'] },
+      { code: 'en', language: 'en-US', name: 'English', files: ['en/app.json', 'en/auth.json'] }
     ],
     defaultLocale: 'km',
     strategy: 'no_prefix',

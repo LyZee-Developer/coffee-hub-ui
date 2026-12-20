@@ -1,7 +1,7 @@
 import type { CurrentBranchRequest, LoginRequest, SessionResponse } from '~/types/auth'
 
 /**
- * HTTP calls for /auth/** (Feature 1 api-contract). One function per action. Stateless: no store, no navigation.
+ * HTTP calls for /auth/** (Organisation api-contract). One function per action. Stateless: no store, no navigation.
  * On failure each function throws the FetchError from `useApi()` (401/CSRF handling lives there).
  * Call it inside store actions, not at module level.
  */
@@ -13,7 +13,7 @@ export function useAuthService() {
     return api<SessionResponse>('/auth/me')
   }
 
-  /** Signs in with email and password; the server sets the session cookie. POST /auth/login */
+  /** Signs in with username and password; the server sets the session cookie. POST /auth/login */
   function login(credentials: LoginRequest) {
     return api<SessionResponse>('/auth/login', { method: 'POST', body: credentials })
   }

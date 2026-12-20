@@ -1,44 +1,37 @@
-import type { EmployeeRole } from '~/types/auth'
-
 /**
  * Role checks for SHOWING or HIDING things in the UI. They are not security: the API checks every
  * role on the server (`@PreAuthorize`) and answers 403 `ACCESS_DENIED` whatever the UI shows.
  * Only rules written in an approved contract belong here; add a new `can...` function when a feature's
- * contract defines one, rather than comparing role strings in components.
+ * contract defines one, rather than comparing role codes in components.
  * The role may be missing while the session loads, so every function accepts `null` / `undefined`
  * and then answers false.
  */
 
-/** A role, or nothing while signed out or loading. */
-export type MaybeRole = EmployeeRole | null | undefined
+/** A role code (`session.employee.role.code`, e.g. 'OWNER'), or nothing while signed out or loading. */
+export type MaybeRole = string | null | undefined
+
+/** Code of the business owner's role (roles.code in the Organisation tables). */
+const OWNER_ROLE_CODE = 'OWNER'
 
 /**
  * True for the business owner.
- * @example isOwner(auth.session?.employee.role)
+ * @example isOwner(auth.session?.employee.role.code)
  */
 export function isOwner(role: MaybeRole): boolean {
-  return role === 'OWNER'
+  return role === OWNER_ROLE_CODE
 }
 
 /**
  * True when the role is one of `allowedRoles`.
  * @example hasAnyRole(role, ['OWNER', 'MANAGER'])
  */
-export function hasAnyRole(role: MaybeRole, allowedRoles: readonly EmployeeRole[]): boolean {
+export function hasAnyRole(role: MaybeRole, allowedRoles: readonly string[]): boolean {
   return !!role && allowedRoles.includes(role)
 }
 
 /**
- * Who may open /employees and use the employee endpoints: the owner only (Feature 2 contract 3).
- * @example canManageEmployees(auth.session?.employee.role)
- */
-export function canManageEmployees(role: MaybeRole): boolean {
-  return isOwner(role)
-}
-
-/**
- * Who works in every branch without being assigned: the owner (Feature 2 contract 3.1, `branches` is [] for an owner).
- * @example hasAllBranchesAccess(employee.role) ? 'All branches' : branchNames
+ * Who works in every branch without being assigned: the owner (Organisation contract, SessionResponse: an OWNER gets every active branch).
+ * @example hasAllBranchesAccess(employee.role.code) ? 'All branches' : branchNames
  */
 export function hasAllBranchesAccess(role: MaybeRole): boolean {
   return isOwner(role)

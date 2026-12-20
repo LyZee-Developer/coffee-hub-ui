@@ -40,7 +40,7 @@
           :aria-label="t('header.openProfileMenu')"
         >
           <UAvatar
-            :alt="auth.session.employee.fullName"
+            :alt="employeeName"
             size="sm"
           />
         </UButton>
@@ -55,14 +55,22 @@ import type { DropdownMenuItem } from '@nuxt/ui'
 import { useAuthStore } from '~/store/auth'
 
 // Constants
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const auth = useAuthStore()
 
 // Refs
 const signingOut = ref(false)
 
 // Computed
-const branchName = computed(() => auth.currentBranch?.name ?? '')
+const branchName = computed(() => {
+  const branch = auth.currentBranch
+  return branch ? pickLocalizedName(branch.name, branch.nameEn, locale.value) : ''
+})
+
+const employeeName = computed(() => {
+  const employee = auth.session?.employee
+  return employee ? pickLocalizedName(employee.fullName, employee.fullNameEn, locale.value) : ''
+})
 
 /** Switching only makes sense with more than one branch (same rule as the home page). */
 const canSwitchBranch = computed(() => (auth.session?.branches.length ?? 0) > 1)
@@ -71,8 +79,8 @@ const profileMenuItems = computed<DropdownMenuItem[][]>(() => {
   const employee = auth.session?.employee
   const accountItems: DropdownMenuItem[] = [
     {
-      label: employee?.fullName,
-      description: joinNonBlank([employee?.email, employee ? t(EMPLOYEE_ROLE_LABELS[employee.role]) : ''], ' · '),
+      label: employeeName.value,
+      description: joinNonBlank([employee?.username, employee ? pickLocalizedName(employee.role.name, employee.role.nameEn, locale.value) : ''], ' · '),
       type: 'label'
     }
   ]

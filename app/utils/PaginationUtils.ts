@@ -1,4 +1,4 @@
-import type { PageResponse } from '~/types/employee'
+import type { PageResponse } from '~/types/page'
 
 /**
  * Helpers for the API's pages (`PageResponse`). The API counts pages from 0; people and URLs count from 1

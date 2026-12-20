@@ -44,7 +44,7 @@ async function onSubmit(values: LoginFormValues) {
   lockedUntil.value = null
   status.value = 'submitting'
   try {
-    await auth.login({ email: values.email, password: values.password })
+    await auth.login({ username: values.username, password: values.password })
     // Owner's choice (2026-12-13): every sign-in lands on /employees. The route guard sends anyone who
     // isn't an owner on to / (or /select-branch without a current branch). Stay 'submitting' until the
     // route changes (B2.4).

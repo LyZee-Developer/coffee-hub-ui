@@ -22,14 +22,15 @@ export default defineNuxtRouteMiddleware(async (to) => {
   if (to.path === '/' && !auth.currentBranch) {
     return navigateTo('/select-branch', { replace: true })
   }
-  // Only the owner manages employees. Others never saw a link, so they go home without a message
-  // (Feature 2 ui-spec 2). The page is business-wide, so it needs no current branch (ui-spec 11a Q10).
-  if (to.path === '/employees' && auth.session.employee.role !== 'OWNER') {
+  // /employees is a placeholder for now and owner only, like the other HR pages. Others never saw a link,
+  // so they go home without a message. It needs no current branch.
+  const isOwnerSession = isOwner(auth.session.employee.role.code)
+  if (to.path === '/employees' && !isOwnerSession) {
     return navigateTo('/', { replace: true })
   }
   // The Dashboard, HR and Employee Report pages are owner only too, the same as Employees (OWNER_ONLY_LINKS).
   const isOwnerOnlyPage = OWNER_ONLY_LINKS.some(link => isInLinkSection(link, to.path))
-  if (isOwnerOnlyPage && auth.session.employee.role !== 'OWNER') {
+  if (isOwnerOnlyPage && !isOwnerSession) {
     return navigateTo('/', { replace: true })
   }
 })

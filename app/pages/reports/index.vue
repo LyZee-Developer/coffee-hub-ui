@@ -32,7 +32,7 @@ const auth = useAuthStore()
 useHead({ title: () => t('pageTitle', { page: t('nav.reports') }) })
 
 // Computed
-const cards = computed(() => reportSections(auth.session?.employee.role).map(section => ({
+const cards = computed(() => reportSections(auth.session?.employee.role.code).map(section => ({
   to: section.to,
   icon: section.icon,
   label: t(section.labelKey),

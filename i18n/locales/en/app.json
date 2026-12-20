@@ -3,18 +3,13 @@
   "common": {
     "signOut": "Sign out",
     "signingOut": "Signing out",
-    "signedInAs": "Signed in as {email}",
+    "signedInAs": "Signed in as {username}",
     "tryAgain": "Try again",
     "backToHome": "Back to home",
     "accountLoadFailed": "We couldn't load your account. Check your connection and try again."
   },
   "language": {
     "change": "Change language"
-  },
-  "roles": {
-    "owner": "Owner",
-    "manager": "Manager",
-    "cashier": "Cashier"
   },
   "nav": {
     "general": "General",
