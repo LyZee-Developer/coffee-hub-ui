@@ -1,5 +1,5 @@
 <!--
-  Find employees: search, role / shop / status filters and the sort select.
+  Find employees: search, role / branch / status filters and the sort select.
   From sm up the filters apply live. Below 640px they move into a "Filters" bottom sheet and apply on
   "Show results" (fewer requests on a flaky connection); sort stays outside the sheet.
   Presentational: v-model style props and `update:*` events. Debouncing the search is the parent's job.
@@ -67,7 +67,7 @@
         variant="none"
         :aria-label="filter.label"
         :disabled="disabled"
-        :class="['min-w-36', filter.key === 'shop' && 'max-w-56']"
+        :class="['min-w-36', filter.key === 'branch' && 'max-w-56']"
         :ui="selectUi"
         @update:model-value="value => onFilterChange(filter.key, value)"
       >
@@ -191,12 +191,12 @@ export const DEFAULT_EMPLOYEE_SORT: EmployeeSort = 'fullName,asc'
 
 <script setup lang="ts">
 // Imports
-import type { ShopSummary } from '~/types/auth'
+import type { BranchSummary } from '~/types/branch'
 
 // Constants
 const { t } = useI18n()
 
-type FilterKey = 'role' | 'shop' | 'status'
+type FilterKey = 'role' | 'branch' | 'status'
 type FilterValue = string | number
 
 interface FilterItem {
@@ -213,17 +213,17 @@ interface FilterView {
 
 interface Draft {
   role: EmployeeRoleFilter
-  shopId: number | null
+  branchId: number | null
   status: EmployeeStatusFilter
 }
 
 const props = withDefaults(defineProps<{
   search: string
   role: EmployeeRoleFilter
-  shopId: number | null
+  branchId: number | null
   status: EmployeeStatusFilter
   sort: EmployeeSort
-  shops: ShopSummary[]
+  branches: BranchSummary[]
   activeFilterCount: number
   disabled?: boolean
 }>(), {
@@ -233,14 +233,14 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{
   'update:search': [value: string]
   'update:role': [value: EmployeeRoleFilter]
-  'update:shopId': [value: number | null]
+  'update:branchId': [value: number | null]
   'update:status': [value: EmployeeStatusFilter]
   'update:sort': [value: EmployeeSort]
   'clear': []
 }>()
 
-// "All shops" needs a value a select can hold; it maps to shopId null.
-const ALL_SHOPS = 'ALL'
+// "All branches" needs a value a select can hold; it maps to branchId null.
+const ALL_BRANCHES = 'ALL'
 
 // On-canvas recipe (design system 8.2/8.3): white fill on the grey canvas, no outline, 32px, brand focus ring.
 const onCanvasClass = 'h-8 rounded-md bg-default text-sm text-default placeholder:text-dimmed focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary disabled:opacity-50'
@@ -255,7 +255,7 @@ const searchId = useId()
 
 // Refs
 const sheetOpen = ref(false)
-const draft = reactive<Draft>({ role: 'ALL', shopId: null, status: 'ALL' })
+const draft = reactive<Draft>({ role: 'ALL', branchId: null, status: 'ALL' })
 
 // Computed
 // Item lists are computed (not constants) so their labels follow the language.
@@ -281,20 +281,20 @@ const sortItems = computed<{ label: string, value: EmployeeSort }[]>(() => [
   { label: t('employees.toolbar.sort.oldest'), value: 'createdAt,asc' }
 ])
 
-const shopItems = computed<FilterItem[]>(() => [
-  { label: t('employees.toolbar.allShops'), value: ALL_SHOPS },
-  ...[...props.shops].sort((a, b) => a.name.localeCompare(b.name)).map(shop => ({ label: shop.name, value: shop.id }))
+const branchItems = computed<FilterItem[]>(() => [
+  { label: t('employees.toolbar.allBranches'), value: ALL_BRANCHES },
+  ...[...props.branches].sort((a, b) => a.name.localeCompare(b.name)).map(branch => ({ label: branch.name, value: branch.id }))
 ])
 
 const inlineFilters = computed<FilterView[]>(() => [
   { key: 'role', label: t('employees.toolbar.role'), value: props.role, items: roleItems.value },
-  { key: 'shop', label: t('employees.toolbar.shop'), value: props.shopId ?? ALL_SHOPS, items: shopItems.value },
+  { key: 'branch', label: t('employees.toolbar.branch'), value: props.branchId ?? ALL_BRANCHES, items: branchItems.value },
   { key: 'status', label: t('employees.toolbar.status'), value: props.status, items: statusItems.value }
 ])
 
 const sheetFilters = computed<FilterView[]>(() => [
   { key: 'role', label: t('employees.toolbar.role'), value: draft.role, items: roleItems.value },
-  { key: 'shop', label: t('employees.toolbar.shop'), value: draft.shopId ?? ALL_SHOPS, items: shopItems.value },
+  { key: 'branch', label: t('employees.toolbar.branch'), value: draft.branchId ?? ALL_BRANCHES, items: branchItems.value },
   { key: 'status', label: t('employees.toolbar.status'), value: draft.status, items: statusItems.value }
 ])
 
@@ -308,27 +308,27 @@ function onSearchEscape(event: KeyboardEvent) {
 
 function onFilterChange(key: FilterKey, value: unknown) {
   if (key === 'role') emit('update:role', value as EmployeeRoleFilter)
-  else if (key === 'shop') emit('update:shopId', value === ALL_SHOPS ? null : Number(value))
+  else if (key === 'branch') emit('update:branchId', value === ALL_BRANCHES ? null : Number(value))
   else emit('update:status', value as EmployeeStatusFilter)
 }
 
 function onDraftChange(key: FilterKey, value: unknown) {
   if (key === 'role') draft.role = value as EmployeeRoleFilter
-  else if (key === 'shop') draft.shopId = value === ALL_SHOPS ? null : Number(value)
+  else if (key === 'branch') draft.branchId = value === ALL_BRANCHES ? null : Number(value)
   else draft.status = value as EmployeeStatusFilter
 }
 
 function openSheet() {
   draft.role = props.role
-  draft.shopId = props.shopId
+  draft.branchId = props.branchId
   draft.status = props.status
   sheetOpen.value = true
 }
 
-/** Clears role, shop and status in one step and closes the sheet (the search is kept). */
+/** Clears role, branch and status in one step and closes the sheet (the search is kept). */
 function onClearAll() {
   draft.role = 'ALL'
-  draft.shopId = null
+  draft.branchId = null
   draft.status = 'ALL'
   emit('clear')
   sheetOpen.value = false
@@ -337,7 +337,7 @@ function onClearAll() {
 function onShowResults() {
   // Only changed values are emitted, so an unchanged sheet causes no request.
   if (draft.role !== props.role) emit('update:role', draft.role)
-  if (draft.shopId !== props.shopId) emit('update:shopId', draft.shopId)
+  if (draft.branchId !== props.branchId) emit('update:branchId', draft.branchId)
   if (draft.status !== props.status) emit('update:status', draft.status)
   sheetOpen.value = false
 }

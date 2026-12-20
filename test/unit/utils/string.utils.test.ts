@@ -33,7 +33,7 @@ describe('normalizeWhitespace', () => {
 
 describe('capitalize / toTitleCase', () => {
   it('upper-cases only the first letter', () => {
-    expect(capitalize('riverside shop')).toBe('Riverside shop')
+    expect(capitalize('riverside branch')).toBe('Riverside branch')
     expect(capitalize('')).toBe('')
   })
 

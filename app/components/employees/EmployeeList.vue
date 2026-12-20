@@ -198,46 +198,46 @@
             {{ t(EMPLOYEE_ROLE_LABELS[row.original.role]) }}
           </template>
 
-          <template #shops-cell="{ row }">
+          <template #branches-cell="{ row }">
             <span
               v-if="row.original.role === 'OWNER'"
               class="text-muted"
-            >{{ t('employees.list.allShops') }}</span>
+            >{{ t('employees.list.allBranches') }}</span>
             <span
-              v-else-if="row.original.shops.length === 0"
+              v-else-if="row.original.branches.length === 0"
               class="text-muted"
-            >{{ t('employees.list.noShops') }}</span>
+            >{{ t('employees.list.noBranches') }}</span>
             <UTooltip
               v-else
-              :text="shopNames(row.original).join(', ')"
-              :disabled="row.original.shops.length < 2"
+              :text="branchNames(row.original).join(', ')"
+              :disabled="row.original.branches.length < 2"
             >
               <span class="flex min-w-0 items-center gap-1.5">
                 <span
                   aria-hidden="true"
                   class="hidden min-w-0 truncate lg:inline"
-                >{{ shopSummary(row.original, 2).text }}</span>
+                >{{ branchSummary(row.original, 2).text }}</span>
                 <span
                   aria-hidden="true"
                   class="min-w-0 truncate lg:hidden"
-                >{{ shopSummary(row.original, 1).text }}</span>
+                >{{ branchSummary(row.original, 1).text }}</span>
                 <UBadge
-                  v-if="shopSummary(row.original, 2).more"
+                  v-if="branchSummary(row.original, 2).more"
                   aria-hidden="true"
                   color="neutral"
                   variant="soft"
-                  :label="`+${shopSummary(row.original, 2).more}`"
+                  :label="`+${branchSummary(row.original, 2).more}`"
                   class="hidden shrink-0 tabular-nums lg:inline-flex"
                 />
                 <UBadge
-                  v-if="shopSummary(row.original, 1).more"
+                  v-if="branchSummary(row.original, 1).more"
                   aria-hidden="true"
                   color="neutral"
                   variant="soft"
-                  :label="`+${shopSummary(row.original, 1).more}`"
+                  :label="`+${branchSummary(row.original, 1).more}`"
                   class="shrink-0 tabular-nums lg:hidden"
                 />
-                <span class="sr-only">{{ t('employees.list.shopsLabel', { names: shopNames(row.original).join(', ') }) }}</span>
+                <span class="sr-only">{{ t('employees.list.branchesLabel', { names: branchNames(row.original).join(', ') }) }}</span>
               </span>
             </UTooltip>
           </template>
@@ -307,8 +307,8 @@
                 {{ employee.email }}
               </p>
               <p class="mt-0.5 truncate text-caption text-muted">
-                {{ t(EMPLOYEE_ROLE_LABELS[employee.role]) }}<span aria-hidden="true"> · {{ mobileShopText(employee) }}</span>
-                <span class="sr-only">, {{ mobileShopsSpokenText(employee) }}</span>
+                {{ t(EMPLOYEE_ROLE_LABELS[employee.role]) }}<span aria-hidden="true"> · {{ mobileBranchText(employee) }}</span>
+                <span class="sr-only">, {{ mobileBranchesSpokenText(employee) }}</span>
               </p>
               <EmployeeStatusChips
                 :active="employee.active"
@@ -473,11 +473,11 @@ const emit = defineEmits<{
   'clear-filters': []
 }>()
 
-// Widths per ui-spec 4.1 (desktop) and 9 (tablet: Role 96px, Shops 160px).
+// Widths per ui-spec 4.1 (desktop) and 9 (tablet: Role 96px, Branches 160px).
 const columns = computed<TableColumn<EmployeeResponse>[]>(() => [
   { id: 'employee', header: t('employees.list.columns.employee'), meta: { class: { th: 'min-w-60', td: 'min-w-60 max-w-0' } } },
   { id: 'role', header: t('employees.list.columns.role'), meta: { class: { th: 'w-24 lg:w-28', td: 'w-24 lg:w-28' } } },
-  { id: 'shops', header: t('employees.list.columns.shops'), meta: { class: { th: 'w-40 lg:w-50', td: 'w-40 max-w-40 lg:w-50 lg:max-w-50' } } },
+  { id: 'branches', header: t('employees.list.columns.branches'), meta: { class: { th: 'w-40 lg:w-50', td: 'w-40 max-w-40 lg:w-50 lg:max-w-50' } } },
   { id: 'status', header: t('employees.list.columns.status'), meta: { class: { th: 'w-50', td: 'w-50' } } },
   { id: 'actions', meta: { class: { th: 'w-12', td: 'w-12' } } }
 ])
@@ -530,27 +530,27 @@ const liveStatus = computed(() => {
 })
 
 // Functions
-function shopNames(employee: EmployeeResponse): string[] {
-  return employee.shops.map(shop => shop.name)
+function branchNames(employee: EmployeeResponse): string[] {
+  return employee.branches.map(branch => branch.name)
 }
 
 /** First `visible` names joined, plus how many more ("Riverside, City Centre" + 1). */
-function shopSummary(employee: EmployeeResponse, visible: number): { text: string, more: number } {
-  const names = shopNames(employee)
+function branchSummary(employee: EmployeeResponse, visible: number): { text: string, more: number } {
+  const names = branchNames(employee)
   return { text: names.slice(0, visible).join(', '), more: Math.max(0, names.length - visible) }
 }
 
-function mobileShopText(employee: EmployeeResponse): string {
-  if (employee.role === 'OWNER') return t('employees.list.allShops')
-  if (employee.shops.length === 0) return t('employees.list.noShops')
-  const { text, more } = shopSummary(employee, 1)
+function mobileBranchText(employee: EmployeeResponse): string {
+  if (employee.role === 'OWNER') return t('employees.list.allBranches')
+  if (employee.branches.length === 0) return t('employees.list.noBranches')
+  const { text, more } = branchSummary(employee, 1)
   return more ? `${text} +${more}` : text
 }
 
-/** The mobile role and shops line, written out for screen readers (the visible line uses "·" and "+1"). */
-function mobileShopsSpokenText(employee: EmployeeResponse): string {
-  if (employee.role === 'OWNER') return t('employees.list.allShops')
-  const names = shopNames(employee).join(', ') || t('employees.list.none')
-  return t('employees.list.shopsLabel', { names })
+/** The mobile role and branches line, written out for screen readers (the visible line uses "·" and "+1"). */
+function mobileBranchesSpokenText(employee: EmployeeResponse): string {
+  if (employee.role === 'OWNER') return t('employees.list.allBranches')
+  const names = branchNames(employee).join(', ') || t('employees.list.none')
+  return t('employees.list.branchesLabel', { names })
 }
 </script>

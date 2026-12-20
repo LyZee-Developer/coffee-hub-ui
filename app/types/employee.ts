@@ -1,4 +1,5 @@
-import type { EmployeeRole, ShopSummary } from './auth'
+import type { EmployeeRole } from './auth'
+import type { BranchSummary } from './branch'
 
 export type EmployeeStatus = 'ACTIVE' | 'INACTIVE'
 export type EmployeeSortField = 'fullName' | 'email' | 'role' | 'createdAt'
@@ -18,7 +19,7 @@ export interface EmployeeResponse {
   phone: string | null
   role: EmployeeRole
   active: boolean
-  shops: ShopSummary[]
+  branches: BranchSummary[]
   login: EmployeeLogin
   createdAt: string
   updatedAt: string
@@ -38,7 +39,7 @@ export interface EmployeeListQuery {
   sort?: `${EmployeeSortField},${'asc' | 'desc'}`
   search?: string
   role?: EmployeeRole
-  shopId?: number
+  branchId?: number
   status?: EmployeeStatus
 }
 
@@ -47,7 +48,7 @@ export interface CreateEmployeeRequest {
   email: string
   phone: string | null
   role: Exclude<EmployeeRole, 'OWNER'>
-  shopIds: number[]
+  branchIds: number[]
   temporaryPassword: string
 }
 
@@ -56,7 +57,7 @@ export interface UpdateEmployeeRequest {
   email: string
   phone: string | null
   role: EmployeeRole
-  shopIds: number[]
+  branchIds: number[]
 }
 
 export interface EmployeeStatusRequest { active: boolean }

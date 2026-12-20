@@ -40,7 +40,7 @@ export function omit<T extends object, K extends keyof T>(source: T, keys: reado
 /**
  * Copy without keys whose value is `undefined`, `null` or blank text (e.g. before building a query).
  * `0` and `false` are kept: they are real values.
- * @example removeEmptyValues({ search: '', role: 'CASHIER', page: 0, shopId: null }) // { role: 'CASHIER', page: 0 }
+ * @example removeEmptyValues({ search: '', role: 'CASHIER', page: 0, branchId: null }) // { role: 'CASHIER', page: 0 }
  */
 export function removeEmptyValues<T extends object>(source: T): Partial<T> {
   const result: Partial<T> = {}

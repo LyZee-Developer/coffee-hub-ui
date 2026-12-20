@@ -4,6 +4,6 @@
 
 /**
  * Where a successful sign-in goes (owner's choice 2026-12-13). The route guard sends anyone who may not see
- * this page (non-owners) on to `/`, or to `/select-shop` when they have no current shop.
+ * this page (non-owners) on to `/`, or to `/select-branch` when they have no current branch.
  */
 export const AFTER_LOGIN_PATH = '/employees'

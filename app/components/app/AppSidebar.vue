@@ -62,9 +62,12 @@
       />
     </template>
 
-    <template #footer="{ collapsed }">
+    <!-- Only with a signed-in user: without one the footer would be an empty bar at the bottom. -->
+    <template
+      v-if="auth.session"
+      #footer="{ collapsed }"
+    >
       <UUser
-        v-if="auth.session"
         :name="collapsed ? undefined : auth.session.employee.fullName"
         :description="collapsed ? undefined : roleLabel"
         :avatar="{ alt: auth.session.employee.fullName }"
@@ -79,6 +82,7 @@
 // Imports
 import type { NavigationMenuItem } from '@nuxt/ui'
 import { useAuthStore } from '~/store/auth'
+import { HOME_LINK, SETTINGS_LINK } from '~/constant/NavigationConstant'
 
 // Constants
 const { t } = useI18n()
@@ -91,10 +95,16 @@ const role = computed(() => auth.session?.employee.role)
 const roleLabel = computed(() => (role.value ? t(EMPLOYEE_ROLE_LABELS[role.value]) : ''))
 
 // A computed (not a constant) so the labels change as soon as the language changes.
-// Same pages as the Home cards (utils/NavigationUtils.ts).
+// Same pages as the Home cards (constant/NavigationConstant.ts).
 const navigationGroups = computed<NavigationMenuItem[][]>(() => {
   const links = [HOME_LINK, ...featureLinks(role.value)]
-  const items: NavigationMenuItem[] = links.map(link => ({ label: t(link.labelKey), icon: link.icon, to: link.to }))
+  const items: NavigationMenuItem[] = links.map(link => ({
+    label: t(link.labelKey),
+    icon: link.icon,
+    to: link.to,
+    // Dashboard and HR stay highlighted on their card pages (e.g. /employees), which the menu doesn't do by itself.
+    active: link.sections ? isInLinkSection(link, route.path) : undefined
+  }))
   return [[{ label: t('nav.general'), type: 'label' }, ...items]]
 })
 

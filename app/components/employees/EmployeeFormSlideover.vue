@@ -212,18 +212,18 @@
           </template>
         </UFormField>
 
-        <!-- Shops: owners use every shop -->
+        <!-- Branches: owners use every branch -->
         <div v-if="isSelf">
           <p class="text-caption font-medium text-default">
-            {{ t('employees.form.shops') }}
+            {{ t('employees.form.branches') }}
           </p>
           <p class="mt-2 text-sm text-muted">
-            {{ t('employees.form.ownerAllShops') }}
+            {{ t('employees.form.ownerAllBranches') }}
           </p>
         </div>
         <UFormField
           v-else
-          name="shopIds"
+          name="branchIds"
           size="lg"
         >
           <template #default="{ error }">
@@ -231,21 +231,21 @@
               aria-hidden="true"
               class="mb-2 text-caption font-medium text-default"
             >
-              {{ t('employees.form.shops') }}
+              {{ t('employees.form.branches') }}
             </p>
             <p
-              v-if="shopItems.length === 0"
+              v-if="branchItems.length === 0"
               class="text-sm text-muted"
             >
-              {{ t('employees.form.noOpenShops') }}
+              {{ t('employees.form.noOpenBranches') }}
             </p>
             <template v-else>
               <UCheckboxGroup
-                v-model="state.shopIds"
-                name="shopIds"
-                :legend="t('employees.form.shops')"
+                v-model="state.branchIds"
+                name="branchIds"
+                :legend="t('employees.form.branches')"
                 value-key="id"
-                :items="shopItems"
+                :items="branchItems"
                 :ui="{
                   legend: 'sr-only',
                   fieldset: 'max-h-56 flex-col gap-0 overflow-y-auto overscroll-contain rounded-md border border-default',
@@ -260,7 +260,7 @@
                     v-if="item.closed"
                     color="neutral"
                     variant="soft"
-                    :label="t('employees.form.shopClosed')"
+                    :label="t('employees.form.branchClosed')"
                     class="ms-2"
                   />
                 </template>
@@ -273,7 +273,7 @@
                   {{ t('employees.form.selectAtLeastOne') }}
                 </p>
                 <UButton
-                  v-if="openShopIds.length > 1"
+                  v-if="openBranchIds.length > 1"
                   type="button"
                   color="neutral"
                   variant="link"
@@ -432,14 +432,14 @@ export type EmployeeFormSubmit
   = | { mode: 'add', request: CreateEmployeeRequest }
     | { mode: 'edit', id: number, request: UpdateEmployeeRequest }
 
-/** Server field errors keyed by request field name (`fullName`, `email`, `phone`, `role`, `shopIds`, `temporaryPassword`). */
+/** Server field errors keyed by request field name (`fullName`, `email`, `phone`, `role`, `branchIds`, `temporaryPassword`). */
 export type EmployeeFormErrors = Partial<Record<keyof CreateEmployeeRequest, string>>
 </script>
 
 <script setup lang="ts">
 // Imports
 import type { FormError, FormErrorEvent, FormInputEvents, FormSubmitEvent } from '@nuxt/ui'
-import type { ShopSummary } from '~/types/auth'
+import type { BranchSummary } from '~/types/branch'
 import type { EmployeeResponse } from '~/types/employee'
 import EmployeeStatusChips from './EmployeeStatusChips.vue'
 import TemporaryPasswordField from './TemporaryPasswordField.vue'
@@ -455,11 +455,11 @@ interface FormState {
   email: string
   phone: string
   role: AssignableRole | undefined
-  shopIds: number[]
+  branchIds: number[]
   temporaryPassword: string
 }
 
-interface ShopItem {
+interface BranchItem {
   id: number
   label: string
   closed: boolean
@@ -473,8 +473,8 @@ const props = withDefaults(defineProps<{
   employee?: EmployeeResponse | null
   /** True when the record is the signed-in owner's own. */
   isSelf?: boolean
-  /** The business's open (active) shops, e.g. `session.shops`. */
-  shops: ShopSummary[]
+  /** The business's open (active) branches, e.g. `session.branches`. */
+  branches: BranchSummary[]
   status?: EmployeeFormStatus
   errors?: EmployeeFormErrors
   banner?: string | null
@@ -551,20 +551,20 @@ const submittingAnnouncement = computed(() => {
   return props.mode === 'add' ? t('employees.form.announceAdding') : t('employees.form.announceSaving')
 })
 
-const openShopIds = computed(() => props.shops.map(shop => shop.id))
+const openBranchIds = computed(() => props.branches.map(branch => branch.id))
 
 /**
- * Open shops A-Z, then shops the employee is still assigned to that have closed (11a Q6): shown checked and
+ * Open branches A-Z, then branches the employee is still assigned to that have closed (11a Q6): shown checked and
  * labelled "Closed"; once unchecked they can't be checked again (the API only keeps existing assignments).
  */
-const shopItems = computed<ShopItem[]>(() => {
-  const open = [...props.shops]
+const branchItems = computed<BranchItem[]>(() => {
+  const open = [...props.branches]
     .sort((a, b) => a.name.localeCompare(b.name))
-    .map(shop => ({ id: shop.id, label: shop.name, closed: false, disabled: false }))
-  const closed = (props.mode === 'edit' ? props.employee?.shops ?? [] : [])
-    .filter(shop => !openShopIds.value.includes(shop.id))
+    .map(branch => ({ id: branch.id, label: branch.name, closed: false, disabled: false }))
+  const closed = (props.mode === 'edit' ? props.employee?.branches ?? [] : [])
+    .filter(branch => !openBranchIds.value.includes(branch.id))
     .sort((a, b) => a.name.localeCompare(b.name))
-    .map(shop => ({ id: shop.id, label: shop.name, closed: true, disabled: !state.shopIds.includes(shop.id) }))
+    .map(branch => ({ id: branch.id, label: branch.name, closed: true, disabled: !state.branchIds.includes(branch.id) }))
   return [...open, ...closed]
 })
 
@@ -572,7 +572,7 @@ const isDirty = computed(() => serialize() !== initial.value || !!state.temporar
 
 /** Why the primary button can't be used right now (shown as a tooltip), or '' when it can. */
 const submitBlockedReason = computed(() => {
-  if (!props.isSelf && shopItems.value.length === 0) return t('employees.form.blockedNoShops')
+  if (!props.isSelf && branchItems.value.length === 0) return t('employees.form.blockedNoBranches')
   if (props.mode === 'edit' && !isDirty.value) return t('employees.form.blockedNoChange')
   return ''
 })
@@ -621,7 +621,7 @@ function onSubmit(event: FormSubmitEvent<FormState>) {
   if (props.mode === 'add') {
     emit('submit', {
       mode: 'add',
-      request: { ...base, role: data.role as AssignableRole, shopIds: [...data.shopIds], temporaryPassword: data.temporaryPassword }
+      request: { ...base, role: data.role as AssignableRole, branchIds: [...data.branchIds], temporaryPassword: data.temporaryPassword }
     })
     return
   }
@@ -629,10 +629,10 @@ function onSubmit(event: FormSubmitEvent<FormState>) {
   emit('submit', {
     mode: 'edit',
     id: props.employee.id,
-    // Owner records must send role OWNER and no shops (contract 3.5).
+    // Owner records must send role OWNER and no branches (contract 3.5).
     request: props.isSelf
-      ? { ...base, role: 'OWNER', shopIds: [] }
-      : { ...base, role: data.role as AssignableRole, shopIds: [...data.shopIds] }
+      ? { ...base, role: 'OWNER', branchIds: [] }
+      : { ...base, role: data.role as AssignableRole, branchIds: [...data.branchIds] }
   })
 }
 
@@ -648,8 +648,8 @@ function onAddAnother() {
 }
 
 function onSelectAll() {
-  const keepClosed = state.shopIds.filter(id => !openShopIds.value.includes(id))
-  state.shopIds = [...openShopIds.value, ...keepClosed]
+  const keepClosed = state.branchIds.filter(id => !openBranchIds.value.includes(id))
+  state.branchIds = [...openBranchIds.value, ...keepClosed]
 }
 
 function onOpenAutoFocus(event: Event) {
@@ -678,7 +678,7 @@ function validate(values: Partial<FormState>): FormError[] {
 
   if (!props.isSelf) {
     if (!values.role) errors.push({ name: 'role', message: t('employees.validation.roleRequired') })
-    if (!values.shopIds?.length) errors.push({ name: 'shopIds', message: t('employees.validation.shopRequired') })
+    if (!values.branchIds?.length) errors.push({ name: 'branchIds', message: t('employees.validation.branchRequired') })
   }
 
   if (props.mode === 'add') {
@@ -700,7 +700,7 @@ async function focusField(name: string | undefined) {
 }
 
 function emptyState(): FormState {
-  return { fullName: '', email: '', phone: '', role: undefined, shopIds: [], temporaryPassword: '' }
+  return { fullName: '', email: '', phone: '', role: undefined, branchIds: [], temporaryPassword: '' }
 }
 
 function resetForm() {
@@ -711,7 +711,7 @@ function resetForm() {
         email: employee.email,
         phone: employee.phone ?? '',
         role: employee.role === 'OWNER' ? undefined : employee.role,
-        shopIds: employee.shops.map(shop => shop.id)
+        branchIds: employee.branches.map(branch => branch.id)
       }
     : {})
   attempted.value = false
@@ -728,6 +728,6 @@ function clearForm() {
 
 /** Comparable snapshot of the editable fields (never includes the password). */
 function serialize(): string {
-  return JSON.stringify([state.fullName.trim(), state.email.trim(), state.phone.trim(), state.role, [...state.shopIds].sort((a, b) => a - b)])
+  return JSON.stringify([state.fullName.trim(), state.email.trim(), state.phone.trim(), state.role, [...state.branchIds].sort((a, b) => a - b)])
 }
 </script>

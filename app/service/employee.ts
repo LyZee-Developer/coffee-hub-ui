@@ -28,7 +28,7 @@ export function useEmployeeService() {
     return api<EmployeeResponse>('/employees', { method: 'POST', body: request })
   }
 
-  /** Saves name, email, phone, role and shops. PUT /employees/{id} (contract 3.5) */
+  /** Saves name, email, phone, role and branches. PUT /employees/{id} (contract 3.5) */
   function updateEmployee(id: number, request: UpdateEmployeeRequest) {
     return api<EmployeeResponse>(`/employees/${id}`, { method: 'PUT', body: request })
   }

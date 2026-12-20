@@ -10,7 +10,7 @@ export const useAuthStore = defineStore('auth', () => {
   })
 
   const isSignedIn = computed(() => state.session !== null)
-  const currentShop = computed(() => state.session?.currentShop ?? null)
+  const currentBranch = computed(() => state.session?.currentBranch ?? null)
 
   function clear() {
     state.session = null
@@ -38,8 +38,8 @@ export const useAuthStore = defineStore('auth', () => {
     return response
   }
 
-  async function selectShop(shopId: number) {
-    state.session = await useAuthService().selectCurrentShop(shopId)
+  async function selectBranch(branchId: number) {
+    state.session = await useAuthService().selectCurrentBranch(branchId)
   }
 
   async function logout() {
@@ -53,5 +53,5 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  return { ...toRefs(state), isSignedIn, currentShop, clear, fetchMe, login, selectShop, logout }
+  return { ...toRefs(state), isSignedIn, currentBranch, clear, fetchMe, login, selectBranch, logout }
 })

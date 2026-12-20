@@ -1,58 +1,55 @@
 import type { EmployeeRole } from '~/types/auth'
 import { canManageEmployees } from './PermissionUtils'
+import {
+  DASHBOARD_LINK,
+  EMPLOYEE_REPORT_LINK,
+  HR_LINK,
+  SALE_REPORT_LINK,
+  SHARED_LINKS
+} from '~/constant/NavigationConstant'
+import type { AppLink } from '~/constant/NavigationConstant'
 
 /**
- * The app's main pages, shared by the sidebar and the Home cards so both always list the same pages.
- * `labelKey` and `descriptionKey` are translation keys (i18n/locales/<code>/app.json).
+ * Functions that pick menu links for a role or a page. The links themselves are in constant/NavigationConstant.ts.
  */
-export interface AppLink {
-  labelKey: string
-  descriptionKey: string
-  icon: string
-  to: string
-}
 
-export const HOME_LINK: AppLink = {
-  labelKey: 'nav.home', descriptionKey: 'home.cards.home', icon: 'i-lucide-house', to: '/'
-}
-
-/** Owner only (Feature 2). The route guard enforces it too; this only hides the link. */
-const EMPLOYEES_LINK: AppLink = {
-  labelKey: 'nav.employees', descriptionKey: 'home.cards.employees', icon: 'i-lucide-users', to: '/employees'
-}
-
-/** Planned features; for now each page shows a "coming soon" message (pages/orders.vue ...). */
-const PLANNED_LINKS: AppLink[] = [
-  { labelKey: 'nav.orders', descriptionKey: 'home.cards.orders', icon: 'i-lucide-receipt', to: '/orders' },
-  { labelKey: 'nav.menu', descriptionKey: 'home.cards.menu', icon: 'i-lucide-coffee', to: '/menu' },
-  { labelKey: 'nav.inventory', descriptionKey: 'home.cards.inventory', icon: 'i-lucide-package', to: '/inventory' },
-  { labelKey: 'nav.reports', descriptionKey: 'home.cards.reports', icon: 'i-lucide-chart-column', to: '/reports' }
-]
-
-/** Settings, in its own group at the end of the sidebar (not a Home card). */
-export const SETTINGS_LINK: AppLink = {
-  labelKey: 'nav.settings', descriptionKey: 'settings.subtitle', icon: 'i-lucide-settings', to: '/settings'
+/**
+ * True when `path` is `basePath` or a page under it.
+ * @example isUnderPath('/hr/attendance', '/hr') // true
+ */
+export function isUnderPath(path: string, basePath: string): boolean {
+  return path === basePath || path.startsWith(`${basePath}/`)
 }
 
 /**
- * The cards on the Settings page, one per kind of setting.
- * Only "Language and display" works today; the others show a "coming soon" page until their feature is built.
+ * True when `path` is the link's own page or one of its card pages. The sidebar uses it to keep the item highlighted
+ * there (the menu only does this by itself for exact matches); the route guard uses it for owner-only pages.
+ * @example isInLinkSection(HR_LINK, '/employees') // true
  */
-export const SETTINGS_SECTIONS: AppLink[] = [
-  { labelKey: 'settings.password.title', descriptionKey: 'settings.password.description', icon: 'i-lucide-key-round', to: '/settings/password' },
-  { labelKey: 'settings.shifts.title', descriptionKey: 'settings.shifts.description', icon: 'i-lucide-clock', to: '/settings/shifts' },
-  { labelKey: 'settings.shop.title', descriptionKey: 'settings.shop.description', icon: 'i-lucide-store', to: '/settings/shop' },
-  { labelKey: 'settings.display.title', descriptionKey: 'settings.display.description', icon: 'i-lucide-sun-moon', to: '/settings/display' }
-]
+export function isInLinkSection(link: AppLink, path: string): boolean {
+  const sectionPaths = (link.sections ?? []).map(section => section.to)
+  return [link.to, ...sectionPaths].some(basePath => isUnderPath(path, basePath))
+}
+
+/**
+ * The cards on the Reports page that this role may open.
+ * @example reportSections('CASHIER').map(link => link.to) // ['/reports/sales']
+ */
+export function reportSections(role: EmployeeRole | null | undefined): AppLink[] {
+  if (canManageEmployees(role)) {
+    return [EMPLOYEE_REPORT_LINK, SALE_REPORT_LINK]
+  }
+  return [SALE_REPORT_LINK]
+}
 
 /**
  * Feature pages this role may open (Home not included), in menu order.
- * @example featureLinks('CASHIER').map(link => link.to) // ['/orders', '/menu', '/inventory', '/reports']
+ * @example featureLinks('CASHIER').map(link => link.to) // ['/sales', '/products', '/reports']
  */
 export function featureLinks(role: EmployeeRole | null | undefined): AppLink[] {
   const links: AppLink[] = []
   if (canManageEmployees(role)) {
-    links.push(EMPLOYEES_LINK)
+    links.push(DASHBOARD_LINK, HR_LINK)
   }
-  return [...links, ...PLANNED_LINKS]
+  return [...links, ...SHARED_LINKS]
 }

@@ -22,7 +22,7 @@ export const EMPLOYEE_MESSAGES = {
 } as const
 
 /** Request fields the add/edit form can show an error on. */
-const FORM_FIELDS: (keyof CreateEmployeeRequest)[] = ['fullName', 'email', 'phone', 'role', 'shopIds', 'temporaryPassword']
+const FORM_FIELDS: (keyof CreateEmployeeRequest)[] = ['fullName', 'email', 'phone', 'role', 'branchIds', 'temporaryPassword']
 
 export interface EmployeeFormProblem {
   /** Messages per field, shown under the matching input. */
@@ -44,7 +44,7 @@ export function toEmployeeFormProblem(problem: Problem | null, translate: (key: 
   const errors: EmployeeFormErrors = {}
   let hasUnknownField = false
   for (const fieldError of problem.errors ?? []) {
-    // Bean Validation names list items "shopIds[0]"; the form only knows "shopIds".
+    // Bean Validation names list items "branchIds[0]"; the form only knows "branchIds".
     const field = fieldError.field.replace(/\[\d+\]$/, '')
     if (isFormField(field)) errors[field] = fieldError.message
     else hasUnknownField = true

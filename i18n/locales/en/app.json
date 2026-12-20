@@ -5,7 +5,8 @@
     "signingOut": "Signing out",
     "signedInAs": "Signed in as {email}",
     "tryAgain": "Try again",
-    "backToHome": "Back to home"
+    "backToHome": "Back to home",
+    "accountLoadFailed": "We couldn't load your account. Check your connection and try again."
   },
   "language": {
     "change": "Change language"
@@ -19,7 +20,11 @@
     "general": "General",
     "home": "Home",
     "homeAria": "Coffee Hub home",
+    "dashboard": "Dashboard",
+    "hr": "HR",
     "employees": "Employees",
+    "sale": "Sale",
+    "product": "Product",
     "orders": "Orders",
     "menu": "Menu",
     "inventory": "Inventory",
@@ -27,9 +32,9 @@
     "settings": "Settings"
   },
   "header": {
-    "chooseShop": "Choose shop",
-    "currentShopSwitch": "Current shop: {name}. Switch shop",
-    "switchShop": "Switch shop",
+    "chooseBranch": "Choose branch",
+    "currentBranchSwitch": "Current branch: {name}. Switch branch",
+    "switchBranch": "Switch branch",
     "openProfileMenu": "Open profile menu"
   },
   "comingSoon": {
@@ -42,7 +47,7 @@
       "afternoon": "Good afternoon, {name}",
       "evening": "Good evening, {name}"
     },
-    "workingAt": "Working at {shop} today",
+    "workingAt": "Working at {branch} today",
     "quickAccess": "Quick access",
     "encouragements": [
       "Every cup you make brightens someone's day. ☕😊",
@@ -53,11 +58,15 @@
     ],
     "cards": {
       "home": "Your start page",
-      "employees": "Add staff, set their roles and shops",
+      "dashboard": "Summaries of how your business is doing",
+      "hr": "Employees and attendance",
+      "employees": "Add staff, set their roles and branches",
+      "sale": "Orders and sales",
+      "product": "Menu and stock",
       "orders": "Take and follow customer orders",
       "menu": "Drinks, food and prices",
       "inventory": "Coffee beans, milk and supplies",
-      "reports": "Sales and daily totals"
+      "reports": "Reports about your branch"
     },
     "today": "{weekday}, {day} {month}",
     "weekdays": [
@@ -86,8 +95,44 @@
     "am": "AM",
     "pm": "PM"
   },
+  "dashboard": {
+    "subtitle": "See your business at a glance.",
+    "backToDashboard": "Back to dashboard",
+    "employees": {
+      "title": "Employee Dashboard",
+      "description": "A summary of your staff"
+    }
+  },
+  "hr": {
+    "subtitle": "Manage your staff and their working time.",
+    "backToHr": "Back to HR",
+    "attendance": {
+      "title": "Attendance",
+      "description": "Who came to work, and when they clocked in and out"
+    }
+  },
+  "sale": {
+    "subtitle": "Take orders and follow your sales.",
+    "backToSale": "Back to sale"
+  },
+  "product": {
+    "subtitle": "Manage what you sell and what you keep in stock.",
+    "backToProduct": "Back to product"
+  },
+  "reports": {
+    "subtitle": "See how your branch and team are doing.",
+    "backToReports": "Back to reports",
+    "employees": {
+      "title": "Employee Report",
+      "description": "Reports about your staff"
+    },
+    "sales": {
+      "title": "Sale Report",
+      "description": "Sales and daily totals"
+    }
+  },
   "settings": {
-    "subtitle": "Set up how Coffee Hub works for you and your shop.",
+    "subtitle": "Set up how Coffee Hub works for you and your branch.",
     "backToSettings": "Back to settings",
     "password": {
       "title": "Change password",
@@ -97,8 +142,8 @@
       "title": "Shift settings",
       "description": "Shift times and who works when"
     },
-    "shop": {
-      "title": "Shop details",
+    "branch": {
+      "title": "Branch details",
       "description": "Name, address and opening hours"
     },
     "display": {

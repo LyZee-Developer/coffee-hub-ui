@@ -26,7 +26,7 @@ describe('pick / omit', () => {
 
 describe('removeEmptyValues', () => {
   it('drops null, undefined and blank text but keeps 0 and false', () => {
-    expect(removeEmptyValues({ search: ' ', role: 'CASHIER', page: 0, shopId: null, active: false, x: undefined }))
+    expect(removeEmptyValues({ search: ' ', role: 'CASHIER', page: 0, branchId: null, active: false, x: undefined }))
       .toEqual({ role: 'CASHIER', page: 0, active: false })
   })
 })

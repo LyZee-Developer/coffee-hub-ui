@@ -1,9 +1,7 @@
-<!-- /inventory: placeholder until the Inventory feature is built (see AppComingSoon). -->
+<!-- /inventory: card on the Product page (/products); placeholder until the Inventory feature is built (see AppComingSoon). -->
 <template>
-  <AppComingSoon
-    :title="t('nav.inventory')"
-    icon="i-lucide-package"
-  />
+  <AppComingSoon :title="t('nav.inventory')" icon="i-lucide-package" back-to="/products"
+    :back-label="t('product.backToProduct')" />
 </template>
 
 <script setup lang="ts">

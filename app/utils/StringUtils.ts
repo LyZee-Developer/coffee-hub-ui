@@ -22,7 +22,7 @@ export function normalizeWhitespace(text: string): string {
 
 /**
  * Upper-cases the first letter and leaves the rest as it is.
- * @example capitalize('riverside shop') // 'Riverside shop'
+ * @example capitalize('riverside branch') // 'Riverside branch'
  */
 export function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1)
@@ -163,7 +163,7 @@ export function splitAndTrim(text: string | null | undefined, separator = ','): 
 /**
  * Joins the parts that have text.
  * @example joinNonBlank(['Dara', null, ' ', 'Lim']) // 'Dara Lim'
- * @example joinNonBlank([shopName, city], ' · ') // 'Riverside · Phnom Penh'
+ * @example joinNonBlank([branchName, city], ' · ') // 'Riverside · Phnom Penh'
  */
 export function joinNonBlank(parts: readonly (string | null | undefined)[], separator = ' '): string {
   return parts.filter(hasText).map(part => part.trim()).join(separator)

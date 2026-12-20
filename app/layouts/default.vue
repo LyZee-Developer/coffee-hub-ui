@@ -1,15 +1,5 @@
-<!--
-  Signed-in app shell: collapsible sidebar on the left, header bar on top, the page in the body.
-  Light and dark mode come from the theme tokens (app/assets/css/main.css), so nothing here picks colours.
-  Mobile (< lg): the sidebar becomes a slide-over opened from the header's menu button.
-  The sidebar's open/collapsed state is remembered in localStorage (a UI preference, no personal data).
--->
 <template>
-  <UDashboardGroup
-    unit="rem"
-    storage="local"
-    storage-key="coffee-hub:dashboard"
-  >
+  <UDashboardGroup unit="rem" storage="local" storage-key="coffee-hub:dashboard">
     <AppSidebar />
 
     <UDashboardPanel :ui="{ body: 'bg-canvas' }">
@@ -18,6 +8,12 @@
       </template>
 
       <template #body>
+        <!-- Persistent live region so the banner is announced when it appears -->
+        <div aria-live="polite">
+          <UAlert v-if="auth.loadFailed" role="alert" color="error" variant="subtle" icon="i-lucide-circle-alert"
+            :title="t('common.accountLoadFailed')" :actions="loadErrorActions" orientation="horizontal" />
+        </div>
+
         <slot />
       </template>
     </UDashboardPanel>
@@ -25,9 +21,35 @@
 </template>
 
 <script setup lang="ts">
+// Imports
+import type { ButtonProps } from '@nuxt/ui'
+import { useAuthStore } from '~/store/auth'
+
 // Constants
-// The shell is fixed to the screen and the page body scrolls inside it, so the window itself never
-// needs to scroll. Without this, anything Nuxt adds after the app (e.g. the DevTools onboarding element
-// in dev) shows an empty window scrollbar. Removed again when a page with another layout opens.
+const { t } = useI18n()
+const auth = useAuthStore()
+
 useHead({ htmlAttrs: { class: 'overflow-hidden' } })
+
+// Refs
+const signingOut = ref(false)
+
+// Computed
+const loadErrorActions = computed<ButtonProps[]>(() => [
+  { label: t('common.tryAgain'), color: 'neutral', variant: 'soft', icon: 'i-lucide-rotate-cw', onClick: onRetry },
+  { label: t('common.signOut'), color: 'neutral', variant: 'ghost', icon: 'i-lucide-log-out', loading: signingOut.value, onClick: onSignOut }
+])
+
+// Functions
+function onRetry() {
+  // A full reload re-runs the route guard, so a restored session also gets its branch check and role pages.
+  reloadNuxtApp()
+}
+
+async function onSignOut() {
+  signingOut.value = true
+  // logout() always clears the local session, even when the request fails (server down).
+  await auth.logout()
+  await navigateTo('/login', { replace: true })
+}
 </script>

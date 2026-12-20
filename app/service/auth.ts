@@ -1,4 +1,4 @@
-import type { CurrentShopRequest, LoginRequest, SessionResponse } from '~/types/auth'
+import type { CurrentBranchRequest, LoginRequest, SessionResponse } from '~/types/auth'
 
 /**
  * HTTP calls for /auth/** (Feature 1 api-contract). One function per action. Stateless: no store, no navigation.
@@ -18,10 +18,10 @@ export function useAuthService() {
     return api<SessionResponse>('/auth/login', { method: 'POST', body: credentials })
   }
 
-  /** Chooses the shop the employee works in now. PUT /auth/current-shop */
-  function selectCurrentShop(shopId: number) {
-    const body: CurrentShopRequest = { shopId }
-    return api<SessionResponse>('/auth/current-shop', { method: 'PUT', body })
+  /** Chooses the branch the employee works in now. PUT /auth/current-branch */
+  function selectCurrentBranch(branchId: number) {
+    const body: CurrentBranchRequest = { branchId }
+    return api<SessionResponse>('/auth/current-branch', { method: 'PUT', body })
   }
 
   /** Signs out; the server clears the session cookie. POST /auth/logout */
@@ -32,7 +32,7 @@ export function useAuthService() {
   return {
     getSession,
     login,
-    selectCurrentShop,
+    selectCurrentBranch,
     logout
   }
 }

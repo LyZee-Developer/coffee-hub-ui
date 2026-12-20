@@ -78,7 +78,7 @@ export function emptyPage<T>(size: number, page = 0): PageResponse<T> {
 
 /**
  * One page of a list that is already in the browser (short lists only; big lists are paged by the API).
- * @example paginateList(shops, 0, 10)
+ * @example paginateList(branches, 0, 10)
  */
 export function paginateList<T>(items: readonly T[], page: number, size: number): PageResponse<T> {
   const start = page * size

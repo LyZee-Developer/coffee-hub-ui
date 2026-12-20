@@ -87,7 +87,7 @@ function hasControlCharacter(text: string): boolean {
 
 /**
  * A route query value as a number, or `null` when it is missing or not a number.
- * @example getQueryNumber(route.query.shop) // 7 for ?shop=7
+ * @example getQueryNumber(route.query.branch) // 7 for ?branch=7
  */
 export function getQueryNumber(value: RouteQueryValue): number | null {
   return toNumber(getFirstQueryValue(value))

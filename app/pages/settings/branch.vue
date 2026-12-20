@@ -1,6 +1,6 @@
 <template>
   <AppComingSoon
-    :title="t('settings.shop.title')"
+    :title="t('settings.branch.title')"
     icon="i-lucide-store"
     back-to="/settings"
     :back-label="t('settings.backToSettings')"
@@ -11,5 +11,5 @@
 // Constants
 const { t } = useI18n()
 
-useHead({ title: () => t('pageTitle', { page: t('settings.shop.title') }) })
+useHead({ title: () => t('pageTitle', { page: t('settings.branch.title') }) })
 </script>

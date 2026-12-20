@@ -1,11 +1,11 @@
 <template>
-  <AuthShopPicker
+  <AuthBranchPicker
     :full-name="auth.session?.employee.fullName"
     :email="auth.session?.employee.email"
-    :shops="auth.session?.shops"
-    :current-shop-id="auth.currentShop?.id ?? null"
+    :branches="auth.session?.branches"
+    :current-branch-id="auth.currentBranch?.id ?? null"
     :status="status"
-    :selecting-shop-id="selectingShopId"
+    :selecting-branch-id="selectingBranchId"
     :error="error"
     :signing-out="signingOut"
     @select="onSelect"
@@ -17,42 +17,42 @@
 <script setup lang="ts">
 // Imports
 import { useAuthStore } from '~/store/auth'
-import type { ShopPickerError, ShopPickerStatus } from '~/components/auth/ShopPicker.vue'
+import type { BranchPickerError, BranchPickerStatus } from '~/components/auth/BranchPicker.vue'
 
 // Constants
 definePageMeta({ layout: 'auth' })
 
 const { t } = useI18n()
 
-useHead({ title: () => t('pageTitle', { page: t('shopPicker.title') }) })
+useHead({ title: () => t('pageTitle', { page: t('branchPicker.title') }) })
 
 const auth = useAuthStore()
 
 // Refs
 const loading = ref(false)
-const selectingShopId = ref<number | null>(null)
-const error = ref<ShopPickerError | null>(null)
+const selectingBranchId = ref<number | null>(null)
+const error = ref<BranchPickerError | null>(null)
 const signingOut = ref(false)
 
 // Computed
-const status = computed<ShopPickerStatus>(() => {
+const status = computed<BranchPickerStatus>(() => {
   if (loading.value) return 'loading'
   if (!auth.session) return 'error'
-  return selectingShopId.value !== null ? 'selecting' : 'ready'
+  return selectingBranchId.value !== null ? 'selecting' : 'ready'
 })
 
 // Functions
-async function onSelect(shopId: number) {
+async function onSelect(branchId: number) {
   error.value = null
-  selectingShopId.value = shopId
+  selectingBranchId.value = branchId
   try {
-    await auth.selectShop(shopId)
+    await auth.selectBranch(branchId)
     // Stay 'selecting' until the route has changed.
     await navigateTo('/')
   } catch (e) {
     // A 401 was already handled by useApi (redirect to /login).
-    selectingShopId.value = null
-    error.value = toProblem(e)?.code === 'SHOP_NOT_ALLOWED' ? 'shop-not-allowed' : 'select-failed'
+    selectingBranchId.value = null
+    error.value = toProblem(e)?.code === 'BRANCH_NOT_ALLOWED' ? 'branch-not-allowed' : 'select-failed'
   }
 }
 

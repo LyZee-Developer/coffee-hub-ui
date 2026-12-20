@@ -11,11 +11,11 @@ import {
   uniqueBy
 } from '~/utils/ArrayUtils'
 
-const shops = [
+const branches = [
   { id: 2, name: 'riverside' },
   { id: 1, name: 'Airport Kiosk' },
-  { id: 3, name: 'Shop 10' },
-  { id: 4, name: 'Shop 2' }
+  { id: 3, name: 'Branch 10' },
+  { id: 4, name: 'Branch 2' }
 ]
 
 describe('isNonEmptyArray', () => {
@@ -45,13 +45,13 @@ describe('groupBy', () => {
 
 describe('sortBy', () => {
   it('sorts text naturally and ignores case, without changing the input', () => {
-    const sorted = sortBy(shops, shop => shop.name)
-    expect(sorted.map(shop => shop.name)).toEqual(['Airport Kiosk', 'riverside', 'Shop 2', 'Shop 10'])
-    expect(shops[0]?.name).toBe('riverside')
+    const sorted = sortBy(branches, branch => branch.name)
+    expect(sorted.map(branch => branch.name)).toEqual(['Airport Kiosk', 'Branch 2', 'Branch 10', 'riverside'])
+    expect(branches[0]?.name).toBe('riverside')
   })
 
   it('sorts numbers descending', () => {
-    expect(sortBy(shops, shop => shop.id, 'desc').map(shop => shop.id)).toEqual([4, 3, 2, 1])
+    expect(sortBy(branches, branch => branch.id, 'desc').map(branch => branch.id)).toEqual([4, 3, 2, 1])
   })
 })
 
@@ -85,7 +85,7 @@ describe('partition / toggleItem / sumBy', () => {
 describe('replaceById', () => {
   it('swaps the matching item only', () => {
     const updated = { id: 1, name: 'Airport' }
-    expect(replaceById(shops, updated)[1]).toBe(updated)
-    expect(replaceById(shops, { id: 99, name: 'x' })).toEqual(shops)
+    expect(replaceById(branches, updated)[1]).toBe(updated)
+    expect(replaceById(branches, { id: 99, name: 'x' })).toEqual(branches)
   })
 })

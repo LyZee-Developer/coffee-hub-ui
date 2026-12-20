@@ -10,105 +10,45 @@
     <main class="mx-auto w-full max-w-[1280px]">
       <!-- Header: title, count, the one primary action -->
       <div class="flex min-h-16 items-center gap-2">
-        <h1
-          ref="heading"
-          tabindex="-1"
-          class="text-lg font-medium text-highlighted focus:outline-none"
-        >
+        <h1 ref="heading" tabindex="-1" class="text-lg font-medium text-highlighted focus:outline-none">
           {{ t('employees.page.title') }}
         </h1>
-        <span
-          v-if="showCount"
-          class="inline-flex min-h-6 min-w-6 items-center justify-center rounded-md bg-accented px-1.5 text-caption font-medium text-default tabular-nums"
-        >{{ employeeStore.list?.totalElements }}</span>
+        <span v-if="showCount"
+          class="inline-flex min-h-6 min-w-6 items-center justify-center rounded-md bg-accented px-1.5 text-caption font-medium text-default tabular-nums">{{
+            employeeStore.list?.totalElements }}</span>
 
-        <UButton
-          v-if="!isForbidden"
-          type="button"
-          color="primary"
-          icon="i-lucide-user-plus"
-          :aria-label="t('employees.page.addEmployee')"
-          class="ml-auto max-sm:h-9"
-          @click="onAdd"
-        >
+        <UButton v-if="!isForbidden" type="button" color="primary" icon="i-lucide-user-plus"
+          :aria-label="t('employees.page.addEmployee')" class="ml-auto max-sm:h-9" @click="onAdd">
           <span class="sm:hidden">{{ t('employees.page.addShort') }}</span>
           <span class="hidden sm:inline">{{ t('employees.page.addEmployee') }}</span>
         </UButton>
       </div>
 
-      <EmployeeToolbar
-        v-if="!isForbidden"
-        class="mt-4"
-        :search="searchText"
-        :role="filters.role"
-        :shop-id="filters.shopId"
-        :status="filters.status"
-        :sort="filters.sort"
-        :shops="shops"
-        :active-filter-count="activeFilterCount"
-        @update:search="onSearchUpdate"
-        @update:role="role => updateFilters({ role })"
-        @update:shop-id="shopId => updateFilters({ shopId })"
-        @update:status="status => updateFilters({ status })"
-        @update:sort="sort => updateFilters({ sort })"
-        @clear="onClearFilterSelects"
-      />
+      <EmployeeToolbar v-if="!isForbidden" class="mt-4" :search="searchText" :role="filters.role"
+        :branch-id="filters.branchId" :status="filters.status" :sort="filters.sort" :branches="branches"
+        :active-filter-count="activeFilterCount" @update:search="onSearchUpdate"
+        @update:role="role => updateFilters({ role })" @update:branch-id="branchId => updateFilters({ branchId })"
+        @update:status="status => updateFilters({ status })" @update:sort="sort => updateFilters({ sort })"
+        @clear="onClearFilterSelects" />
 
-      <EmployeeList
-        class="mt-4"
-        :employees="employees"
-        :status="listStatus"
-        :empty-kind="emptyKind"
-        :current-employee-id="currentEmployeeId"
-        :busy-ids="employeeStore.busyIds"
-        :page="employeeStore.list?.page ?? filters.page"
-        :size="pageSize"
-        :total-elements="employeeStore.list?.totalElements ?? 0"
-        :total-pages="employeeStore.list?.totalPages ?? 0"
-        @edit="onEdit"
-        @action="onListAction"
-        @update:page="page => updateFilters({ page })"
-        @retry="loadList"
-        @add="onAdd"
-        @clear-filters="onClearSearchAndFilters"
-      />
+      <EmployeeList class="mt-4" :employees="employees" :status="listStatus" :empty-kind="emptyKind"
+        :current-employee-id="currentEmployeeId" :busy-ids="employeeStore.busyIds"
+        :page="employeeStore.list?.page ?? filters.page" :size="pageSize"
+        :total-elements="employeeStore.list?.totalElements ?? 0" :total-pages="employeeStore.list?.totalPages ?? 0"
+        @edit="onEdit" @action="onListAction" @update:page="page => updateFilters({ page })" @retry="loadList"
+        @add="onAdd" @clear-filters="onClearSearchAndFilters" />
     </main>
 
-    <EmployeeFormSlideover
-      :open="formOpen"
-      :mode="formMode"
-      :employee="editingEmployee"
-      :is-self="isEditingSelf"
-      :shops="shops"
-      :status="formStatus"
-      :errors="formErrors"
-      :banner="formBanner"
-      @update:open="onFormOpenChange"
-      @submit="onFormSubmit"
-      @add-another="onAddAnother"
-    />
+    <EmployeeFormSlideover :open="formOpen" :mode="formMode" :employee="editingEmployee" :is-self="isEditingSelf"
+      :branches="branches" :status="formStatus" :errors="formErrors" :banner="formBanner" @update:open="onFormOpenChange"
+      @submit="onFormSubmit" @add-another="onAddAnother" />
 
-    <ResetPasswordModal
-      :open="resetOpen"
-      :employee-name="resetTarget?.fullName ?? ''"
-      :status="resetStatus"
-      :error="resetError"
-      :banner-error="resetBanner"
-      @update:open="onResetOpenChange"
-      @submit="onResetSubmit"
-    />
+    <ResetPasswordModal :open="resetOpen" :employee-name="resetTarget?.fullName ?? ''" :status="resetStatus"
+      :error="resetError" :banner-error="resetBanner" @update:open="onResetOpenChange" @submit="onResetSubmit" />
 
-    <ConfirmActionModal
-      :open="confirmOpen"
-      :title="confirmCopy.title"
-      :description="confirmCopy.description"
-      :confirm-label="confirmCopy.confirmLabel"
-      :loading-label="confirmCopy.loadingLabel"
-      :loading="confirmLoading"
-      :error="confirmError"
-      @update:open="onConfirmOpenChange"
-      @confirm="onConfirm"
-    />
+    <ConfirmActionModal :open="confirmOpen" :title="confirmCopy.title" :description="confirmCopy.description"
+      :confirm-label="confirmCopy.confirmLabel" :loading-label="confirmCopy.loadingLabel" :loading="confirmLoading"
+      :error="confirmError" @update:open="onConfirmOpenChange" @confirm="onConfirm" />
   </div>
 </template>
 
@@ -198,8 +138,8 @@ const confirmError = ref<string | undefined>(undefined)
 
 // Computed
 const currentEmployeeId = computed(() => auth.session?.employee.id ?? 0)
-/** The business's open shops; for the owner the session lists them all. */
-const shops = computed(() => auth.session?.shops ?? [])
+/** The business's open branches; for the owner the session lists them all. */
+const branches = computed(() => auth.session?.branches ?? [])
 
 const filters = computed(() => readEmployeeFilters(route.query))
 const apiQuery = computed(() => toEmployeeApiQuery(filters.value))
@@ -291,16 +231,16 @@ function onSearchUpdate(value: string) {
   searchTimer = setTimeout(() => updateFilters({ search: value }), SEARCH_DEBOUNCE_MS)
 }
 
-/** Toolbar "Clear all": role, shop and status go back to "All"; the search stays. */
+/** Toolbar "Clear all": role, branch and status go back to "All"; the search stays. */
 function onClearFilterSelects() {
-  updateFilters({ role: 'ALL', shopId: null, status: 'ALL' })
+  updateFilters({ role: 'ALL', branchId: null, status: 'ALL' })
 }
 
 /** "Clear filters" on the no-match block: the search is cleared too (ui-spec 5). */
 function onClearSearchAndFilters() {
   clearTimeout(searchTimer)
   searchText.value = ''
-  updateFilters({ search: '', role: 'ALL', shopId: null, status: 'ALL' })
+  updateFilters({ search: '', role: 'ALL', branchId: null, status: 'ALL' })
 }
 
 function onAdd() {

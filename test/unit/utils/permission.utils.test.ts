@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { canManageEmployees, hasAllShopsAccess, hasAnyRole, isOwner } from '~/utils/PermissionUtils'
+import { canManageEmployees, hasAllBranchesAccess, hasAnyRole, isOwner } from '~/utils/PermissionUtils'
 
-describe('isOwner / canManageEmployees / hasAllShopsAccess', () => {
+describe('isOwner / canManageEmployees / hasAllBranchesAccess', () => {
   it('is true for the owner only (Feature 2 contract 3)', () => {
-    for (const check of [isOwner, canManageEmployees, hasAllShopsAccess]) {
+    for (const check of [isOwner, canManageEmployees, hasAllBranchesAccess]) {
       expect(check('OWNER')).toBe(true)
       expect(check('MANAGER')).toBe(false)
       expect(check('CASHIER')).toBe(false)

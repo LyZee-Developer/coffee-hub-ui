@@ -1,8 +1,10 @@
-<!-- /menu: placeholder until the Menu feature is built (see AppComingSoon). -->
+<!-- /menu: card on the Product page (/products); placeholder until the Menu feature is built (see AppComingSoon). -->
 <template>
   <AppComingSoon
     :title="t('nav.menu')"
     icon="i-lucide-coffee"
+    back-to="/products"
+    :back-label="t('product.backToProduct')"
   />
 </template>
 

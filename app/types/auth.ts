@@ -1,3 +1,5 @@
+import type { BranchSummary } from './branch'
+
 export type EmployeeRole = 'OWNER' | 'MANAGER' | 'CASHIER'
 
 export interface LoginRequest {
@@ -5,8 +7,8 @@ export interface LoginRequest {
   password: string
 }
 
-export interface CurrentShopRequest {
-  shopId: number
+export interface CurrentBranchRequest {
+  branchId: number
 }
 
 export interface EmployeeSummary {
@@ -22,16 +24,11 @@ export interface BusinessSummary {
   name: string
 }
 
-export interface ShopSummary {
-  id: number
-  name: string
-}
-
 export interface SessionResponse {
   employee: EmployeeSummary
   business: BusinessSummary
-  shops: ShopSummary[]
-  currentShop: ShopSummary | null
+  branches: BranchSummary[]
+  currentBranch: BranchSummary | null
   passwordChangeRequired: boolean
 }
 

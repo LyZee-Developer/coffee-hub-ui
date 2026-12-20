@@ -11,12 +11,12 @@ import { personInitials } from '~/utils/EmployeeDisplayUtils'
 
 describe('readEmployeeFilters', () => {
   it('reads valid values; the URL page is one-based', () => {
-    expect(readEmployeeFilters({ role: 'CASHIER', shop: '7', status: 'INACTIVE', sort: 'email,desc', page: '2', search: ' dara ' }))
-      .toEqual({ search: 'dara', role: 'CASHIER', shopId: 7, status: 'INACTIVE', sort: 'email,desc', page: 1 })
+    expect(readEmployeeFilters({ role: 'CASHIER', branch: '7', status: 'INACTIVE', sort: 'email,desc', page: '2', search: ' dara ' }))
+      .toEqual({ search: 'dara', role: 'CASHIER', branchId: 7, status: 'INACTIVE', sort: 'email,desc', page: 1 })
   })
 
   it('falls back to defaults for broken values', () => {
-    expect(readEmployeeFilters({ role: 'BOSS', shop: 'abc', status: 'x', sort: 'name', page: '0' }))
+    expect(readEmployeeFilters({ role: 'BOSS', branch: 'abc', status: 'x', sort: 'name', page: '0' }))
       .toEqual(DEFAULT_EMPLOYEE_FILTERS)
   })
 

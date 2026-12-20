@@ -25,7 +25,7 @@ const SORTS: string[] = SORT_FIELDS.flatMap(field => [`${field},asc`, `${field},
 export interface EmployeeListFilters {
   search: string
   role: EmployeeRoleFilter
-  shopId: number | null
+  branchId: number | null
   status: EmployeeStatusFilter
   sort: EmployeeSort
   /** Zero-based, like the API. The URL shows it one-based: `?page=2` is the second page. */
@@ -36,7 +36,7 @@ export interface EmployeeListFilters {
 export const DEFAULT_EMPLOYEE_FILTERS: EmployeeListFilters = {
   search: '',
   role: 'ALL',
-  shopId: null,
+  branchId: null,
   status: 'ALL',
   sort: 'fullName,asc',
   page: 0
@@ -52,7 +52,7 @@ export function readEmployeeFilters(query: LocationQuery): EmployeeListFilters {
   return {
     search: getFirstQueryValue(query.search).trim().slice(0, MAX_SEARCH_LENGTH),
     role: isRole(role) ? role : DEFAULT_EMPLOYEE_FILTERS.role,
-    shopId: toPositiveInteger(getFirstQueryValue(query.shop)),
+    branchId: toPositiveInteger(getFirstQueryValue(query.branch)),
     status: isStatus(status) ? status : DEFAULT_EMPLOYEE_FILTERS.status,
     sort: isSort(sort) ? sort : DEFAULT_EMPLOYEE_FILTERS.sort,
     page: pageNumber === null ? 0 : pageNumber - 1
@@ -66,7 +66,7 @@ export function toEmployeeRouteQuery(filters: EmployeeListFilters): LocationQuer
 
   if (search) query.search = search
   if (filters.role !== 'ALL') query.role = filters.role
-  if (filters.shopId !== null) query.shop = String(filters.shopId)
+  if (filters.branchId !== null) query.branch = String(filters.branchId)
   if (filters.status !== 'ALL') query.status = filters.status
   if (filters.sort !== DEFAULT_EMPLOYEE_FILTERS.sort) query.sort = filters.sort
   if (filters.page > 0) query.page = String(filters.page + 1)
@@ -80,14 +80,14 @@ export function toEmployeeApiQuery(filters: EmployeeListFilters): EmployeeListQu
 
   if (search) query.search = search
   if (filters.role !== 'ALL') query.role = filters.role
-  if (filters.shopId !== null) query.shopId = filters.shopId
+  if (filters.branchId !== null) query.branchId = filters.branchId
   if (filters.status !== 'ALL') query.status = filters.status
   return query
 }
 
-/** How many of role, shop and status are set: the count on the mobile "Filters" button. */
+/** How many of role, branch and status are set: the count on the mobile "Filters" button. */
 export function countActiveEmployeeFilters(filters: EmployeeListFilters): number {
-  const activeFilters = [filters.role !== 'ALL', filters.shopId !== null, filters.status !== 'ALL']
+  const activeFilters = [filters.role !== 'ALL', filters.branchId !== null, filters.status !== 'ALL']
   return activeFilters.filter(Boolean).length
 }
 

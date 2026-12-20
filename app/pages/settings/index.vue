@@ -26,6 +26,9 @@
 </template>
 
 <script setup lang="ts">
+// Imports
+import { SETTINGS_SECTIONS } from '~/constant/NavigationConstant'
+
 // Constants
 const { t } = useI18n()
 

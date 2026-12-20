@@ -1,11 +1,7 @@
 <template>
   <div ref="root">
     <div class="mb-6">
-      <h1
-        ref="heading"
-        tabindex="-1"
-        class="text-2xl font-medium text-highlighted outline-none"
-      >
+      <h1 ref="heading" tabindex="-1" class="text-2xl font-medium text-highlighted outline-none">
         {{ t('setPassword.title') }}
       </h1>
       <p class="mt-1 text-sm text-muted">
@@ -15,129 +11,61 @@
 
     <!-- Persistent live region so a banner inserted later is announced -->
     <div aria-live="polite">
-      <UAlert
-        v-if="banner === 'server-error'"
-        role="alert"
-        color="error"
-        variant="subtle"
-        icon="i-lucide-cloud-off"
-        :title="t('setPassword.serverError')"
-        class="mb-6 motion-safe:animate-fade-in"
-      />
+      <UAlert v-if="banner === 'server-error'" role="alert" color="error" variant="subtle" icon="i-lucide-cloud-off"
+        :title="t('setPassword.serverError')" class="mb-6 motion-safe:animate-fade-in" />
     </div>
 
-    <UForm
-      ref="form"
-      :state="state"
-      :validate="validate"
-      :validate-on="validateOn"
-      :disabled="busy"
-      novalidate
-      @submit="onSubmit"
-      @error="onError"
-    >
+    <UForm ref="form" :state="state" :validate="validate" :validate-on="validateOn" :disabled="busy" novalidate
+      @submit="onSubmit" @error="onError">
       <div class="flex flex-col gap-4">
-        <UFormField
-          v-for="field in fields"
-          :key="field.name"
-          :label="field.label"
-          :name="field.name"
-          size="lg"
-          eager-validation
-        >
-          <UInput
-            v-model="state[field.name]"
-            :name="field.name"
-            :type="shown[field.name] ? 'text' : 'password'"
-            variant="soft"
-            size="lg"
-            :placeholder="field.placeholder"
-            :autocomplete="field.autocomplete"
-            autocapitalize="none"
-            spellcheck="false"
-            :aria-describedby="field.name === 'newPassword' ? helperId : undefined"
-            class="w-full"
-            :ui="{ base: 'sm:text-sm/5', trailing: 'pe-1' }"
-          >
+        <UFormField v-for="field in fields" :key="field.name" :label="field.label" :name="field.name" size="lg"
+          eager-validation>
+          <UInput v-model="state[field.name]" :name="field.name" :type="shown[field.name] ? 'text' : 'password'"
+            variant="soft" size="lg" :placeholder="field.placeholder" :autocomplete="field.autocomplete"
+            autocapitalize="none" spellcheck="false"
+            :aria-describedby="field.name === 'newPassword' ? helperId : undefined" class="w-full"
+            :ui="{ base: 'sm:text-sm/5', trailing: 'pe-1' }">
             <template #trailing>
-              <UButton
-                type="button"
-                color="neutral"
-                variant="ghost"
-                size="sm"
-                square
+              <UButton type="button" color="neutral" variant="ghost" size="sm" square
                 :icon="shown[field.name] ? 'i-lucide-eye-off' : 'i-lucide-eye'"
                 :aria-label="shown[field.name] ? t('setPassword.hide') : t('setPassword.show')"
-                :aria-pressed="shown[field.name]"
-                :disabled="busy"
+                :aria-pressed="shown[field.name]" :disabled="busy"
                 class="text-muted hover:bg-accented hover:text-default active:bg-accented"
-                @click="shown[field.name] = !shown[field.name]"
-              />
+                @click="shown[field.name] = !shown[field.name]" />
             </template>
           </UInput>
 
-          <p
-            v-if="field.name === 'newPassword'"
-            :id="helperId"
-            class="mt-1 text-caption text-muted"
-          >
+          <p v-if="field.name === 'newPassword'" :id="helperId" class="mt-1 text-caption text-muted">
             {{ t('setPassword.helper') }}
           </p>
 
           <template #error="{ error }">
-            <span
-              v-if="typeof error === 'string' && error"
-              class="flex items-start gap-1 motion-safe:animate-fade-in"
-            >
-              <UIcon
-                name="i-lucide-circle-alert"
-                class="mt-px size-3.5 shrink-0"
-              />
+            <span v-if="typeof error === 'string' && error" class="flex items-start gap-1 motion-safe:animate-fade-in">
+              <UIcon name="i-lucide-circle-alert" class="mt-px size-3.5 shrink-0" />
               {{ error }}
             </span>
           </template>
         </UFormField>
       </div>
 
-      <UButton
-        type="submit"
-        color="primary"
-        variant="solid"
-        size="lg"
-        block
+      <UButton type="submit" color="primary" variant="solid" size="lg" block
         :label="status === 'submitting' ? t('setPassword.saving') : t('setPassword.save')"
-        :loading="status === 'submitting'"
-        :disabled="busy"
-        :aria-busy="status === 'submitting' || undefined"
-        class="mt-6 text-base"
-      />
+        :loading="status === 'submitting'" :disabled="busy" :aria-busy="status === 'submitting' || undefined"
+        class="mt-6 text-base" />
     </UForm>
 
     <div class="mt-6">
-      <p
-        v-if="email"
-        class="truncate text-caption text-muted"
-      >
+      <p v-if="email" class="truncate text-caption text-muted">
         {{ t('setPassword.signedInAs', { email }) }}
       </p>
-      <UButton
-        type="button"
-        color="neutral"
-        variant="link"
-        size="sm"
-        :label="signingOut ? t('setPassword.signingOut') : t('setPassword.signOut')"
-        :loading="signingOut"
-        :disabled="status === 'submitting'"
-        :aria-busy="signingOut || undefined"
+      <UButton type="button" color="neutral" variant="link" size="sm"
+        :label="signingOut ? t('setPassword.signingOut') : t('setPassword.signOut')" :loading="signingOut"
+        :disabled="status === 'submitting'" :aria-busy="signingOut || undefined"
         class="-ms-0.5 mt-1 px-0.5 text-caption font-medium text-link hover:text-link hover:underline active:text-link"
-        @click="onSignOut"
-      />
+        @click="onSignOut" />
     </div>
 
-    <p
-      class="sr-only"
-      aria-live="polite"
-    >
+    <p class="sr-only" aria-live="polite">
       {{ liveStatus }}
     </p>
   </div>
@@ -225,7 +153,7 @@ const root = useTemplateRef('root')
 const heading = useTemplateRef('heading')
 
 // Hooks
-// Focus the h1 on arrival, as on the shop picker (4.6).
+// Focus the h1 on arrival, as on the branch picker (4.6).
 onMounted(() => heading.value?.focus({ preventScroll: true }))
 
 onBeforeUnmount(() => {

@@ -2,24 +2,24 @@
   <UDashboardNavbar :ui="{ root: 'bg-default' }">
     <template #left>
       <UButton
-        v-if="canSwitchShop"
-        to="/select-shop"
+        v-if="canSwitchBranch"
+        to="/select-branch"
         color="neutral"
         variant="ghost"
         icon="i-lucide-store"
         trailing-icon="i-lucide-chevrons-up-down"
-        :label="shopName || t('header.chooseShop')"
-        :aria-label="shopName ? t('header.currentShopSwitch', { name: shopName }) : t('header.chooseShop')"
+        :label="branchName || t('header.chooseBranch')"
+        :aria-label="branchName ? t('header.currentBranchSwitch', { name: branchName }) : t('header.chooseBranch')"
       />
       <span
-        v-else-if="auth.currentShop"
+        v-else-if="auth.currentBranch"
         class="flex items-center gap-2 text-sm text-toned"
       >
         <UIcon
           name="i-lucide-store"
           class="size-4"
         />
-        {{ shopName }}
+        {{ branchName }}
       </span>
     </template>
 
@@ -62,10 +62,10 @@ const auth = useAuthStore()
 const signingOut = ref(false)
 
 // Computed
-const shopName = computed(() => auth.currentShop?.name ?? '')
+const branchName = computed(() => auth.currentBranch?.name ?? '')
 
-/** Switching only makes sense with more than one shop (same rule as the home page). */
-const canSwitchShop = computed(() => (auth.session?.shops.length ?? 0) > 1)
+/** Switching only makes sense with more than one branch (same rule as the home page). */
+const canSwitchBranch = computed(() => (auth.session?.branches.length ?? 0) > 1)
 
 const profileMenuItems = computed<DropdownMenuItem[][]>(() => {
   const employee = auth.session?.employee
@@ -77,8 +77,8 @@ const profileMenuItems = computed<DropdownMenuItem[][]>(() => {
     }
   ]
   const actionItems: DropdownMenuItem[] = []
-  if (canSwitchShop.value) {
-    actionItems.push({ label: t('header.switchShop'), icon: 'i-lucide-store', to: '/select-shop' })
+  if (canSwitchBranch.value) {
+    actionItems.push({ label: t('header.switchBranch'), icon: 'i-lucide-store', to: '/select-branch' })
   }
   actionItems.push({ label: t('common.signOut'), icon: 'i-lucide-log-out', disabled: signingOut.value, onSelect: onSignOut })
   return [accountItems, actionItems]

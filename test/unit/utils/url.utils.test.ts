@@ -13,7 +13,7 @@ describe('getFirstQueryValue', () => {
 
 describe('buildQueryString', () => {
   it('skips empty values and encodes the rest', () => {
-    expect(buildQueryString({ role: 'CASHIER', page: 2, search: '', shop: null, x: undefined })).toBe('?role=CASHIER&page=2')
+    expect(buildQueryString({ role: 'CASHIER', page: 2, search: '', branch: null, x: undefined })).toBe('?role=CASHIER&page=2')
     expect(buildQueryString({ search: 'dara lim&co' })).toBe('?search=dara+lim%26co')
   })
 

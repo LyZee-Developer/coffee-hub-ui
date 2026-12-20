@@ -48,7 +48,7 @@ export function groupBy<T, K extends PropertyKey>(items: readonly T[], getKey: (
 /**
  * Sorted copy. Text is compared like people read it ('a' and 'A' together, '2' before '10').
  * Equal values keep their original order.
- * @example sortBy(shops, shop => shop.name) // A-Z
+ * @example sortBy(branches, branch => branch.name) // A-Z
  * @example sortBy(employees, employee => employee.createdAt, 'desc') // newest first
  */
 export function sortBy<T>(items: readonly T[], getValue: (item: T) => string | number, direction: SortDirection = 'asc'): T[] {
@@ -132,7 +132,7 @@ export function lastItem<T>(items: readonly T[]): T | undefined {
 
 /**
  * A `Map` from key to item, for fast lookups (a later item with the same key wins).
- * @example keyBy(shops, shop => shop.id).get(7) // the shop with id 7
+ * @example keyBy(branches, branch => branch.id).get(7) // the branch with id 7
  */
 export function keyBy<T, K>(items: readonly T[], getKey: (item: T) => K): Map<K, T> {
   return new Map(items.map(item => [getKey(item), item]))
@@ -185,7 +185,7 @@ export function intersection<T>(first: readonly T[], second: readonly T[]): T[] 
 }
 
 /**
- * Items of `first` that are NOT in `second` (e.g. shops that were removed).
+ * Items of `first` that are NOT in `second` (e.g. branches that were removed).
  * @example difference([1, 2, 3], [2]) // [1, 3]
  */
 export function difference<T>(first: readonly T[], second: readonly T[]): T[] {
@@ -194,7 +194,7 @@ export function difference<T>(first: readonly T[], second: readonly T[]): T[] {
 }
 
 /**
- * True when both arrays hold the same items, in any order (e.g. "did the selected shops change?").
+ * True when both arrays hold the same items, in any order (e.g. "did the selected branches change?").
  * @example haveSameItems([1, 2], [2, 1]) // true
  */
 export function haveSameItems<T>(first: readonly T[], second: readonly T[]): boolean {
@@ -226,7 +226,7 @@ export function range(start: number, end: number): number[] {
 
 /**
  * The item with the smallest value, or `undefined` for an empty array.
- * @example minBy(shops, shop => shop.openedYear)
+ * @example minBy(branches, branch => branch.openedYear)
  */
 export function minBy<T>(items: readonly T[], getValue: (item: T) => number): T | undefined {
   return items.reduce<T | undefined>((best, item) => (best === undefined || getValue(item) < getValue(best) ? item : best), undefined)

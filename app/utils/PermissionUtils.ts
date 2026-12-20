@@ -37,9 +37,9 @@ export function canManageEmployees(role: MaybeRole): boolean {
 }
 
 /**
- * Who works in every shop without being assigned: the owner (Feature 2 contract 3.1, `shops` is [] for an owner).
- * @example hasAllShopsAccess(employee.role) ? 'All shops' : shopNames
+ * Who works in every branch without being assigned: the owner (Feature 2 contract 3.1, `branches` is [] for an owner).
+ * @example hasAllBranchesAccess(employee.role) ? 'All branches' : branchNames
  */
-export function hasAllShopsAccess(role: MaybeRole): boolean {
+export function hasAllBranchesAccess(role: MaybeRole): boolean {
   return isOwner(role)
 }
