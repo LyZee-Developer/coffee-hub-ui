@@ -8,7 +8,7 @@ import type { CurrentBranchRequest, LoginRequest, SessionResponse } from '~/type
 export function useAuthService() {
   const api = useApi()
 
-  /** Asks who is signed in (answers 401 when nobody is). GET /auth/me */
+  /** Asks who is signed in (answers 401 when nobody is). GET /auth/me. Not called while sign-in security is paused (store/auth.ts). */
   function getSession() {
     return api<SessionResponse>('/auth/me')
   }

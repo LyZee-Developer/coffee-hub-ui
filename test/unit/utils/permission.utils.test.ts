@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hasAllBranchesAccess, hasAnyRole, isOwner } from '~/utils/PermissionUtils'
+import { canOpenOwnerPages, hasAllBranchesAccess, hasAnyRole, isOwner } from '~/utils/PermissionUtils'
 
 describe('isOwner / hasAllBranchesAccess', () => {
   it('is true for the owner only (role code OWNER, Organisation contract)', () => {
@@ -22,5 +22,13 @@ describe('hasAnyRole', () => {
     expect(hasAnyRole('CASHIER', ['OWNER', 'MANAGER'])).toBe(false)
     expect(hasAnyRole(null, ['OWNER'])).toBe(false)
     expect(hasAnyRole('OWNER', [])).toBe(false)
+  })
+})
+
+describe('canOpenOwnerPages', () => {
+  it('lets every role open the owner pages while role checks are paused', () => {
+    expect(canOpenOwnerPages('OWNER')).toBe(true)
+    expect(canOpenOwnerPages('ADMIN')).toBe(true)
+    expect(canOpenOwnerPages('CASHIER')).toBe(true)
   })
 })

@@ -5,6 +5,8 @@
  * NEVER store here: session tokens, passwords (temporary ones included), or personal data such as
  * names, emails or phone numbers. The session lives in the httpOnly cookie only (CLAUDE.md, auth decision),
  * and anything in web storage can be read by any script on the page.
+ * One temporary exception (owner's choice 2026-12-23): store/auth.ts keeps the login answer in sessionStorage
+ * while sign-in security is paused. It goes away when the cookie sign-in comes back.
  *
  * Every function works on the server and in tests too: without a browser (or when storage is blocked,
  * e.g. private browsing) reads return the fallback and writes return false. Nothing throws.

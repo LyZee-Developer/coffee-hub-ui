@@ -1,0 +1,127 @@
+{
+  "permissions": {
+    "page": {
+      "title": "Permissions",
+      "subtitle": "Create what can be done in the app, then choose what each role may do.",
+      "tabPermissions": "Permissions",
+      "tabRoles": "Roles",
+      "loadFailedTitle": "Couldn’t load the permissions",
+      "loadFailedText": "Check your connection and try again.",
+      "emptyTitle": "No permissions yet",
+      "emptyText": "Add a group first, e.g. “Employees”, then add its permissions below it.",
+      "noMatchTitle": "No permission matches"
+    },
+    "filters": {
+      "search": "Search by name or code",
+      "status": "Status",
+      "all": "All statuses",
+      "active": "Active",
+      "inactive": "Turned off",
+      "clear": "Clear filters"
+    },
+    "status": {
+      "inactive": "Turned off"
+    },
+    "actions": {
+      "add": "Add permission",
+      "addBelow": "Add below",
+      "addBelowAria": "Add a permission below {name}",
+      "edit": "Edit",
+      "editAria": "Edit {name}",
+      "turnOff": "Turn off",
+      "turnOffAria": "Turn off {name}",
+      "turnOn": "Turn on",
+      "turnOnAria": "Turn on {name}",
+      "showBelowAria": "Show permissions below {name}"
+    },
+    "fields": {
+      "code": "Code",
+      "parent": "Parent permission",
+      "description": "Description"
+    },
+    "form": {
+      "createTitle": "Add permission",
+      "editTitle": "Edit permission",
+      "description": "A permission is one thing people can do, such as viewing employees.",
+      "descriptionPlaceholder": "e.g. View employees",
+      "codePlaceholder": "e.g. employee_view",
+      "codeHelp": "2–50 letters, digits or _. It can’t be changed later.",
+      "codeLocked": "The code can’t be changed.",
+      "parentPlaceholder": "None (top level)",
+      "parentHelp": "The group it belongs to. Leave empty for the top level.",
+      "cancel": "Cancel",
+      "create": "Add permission",
+      "save": "Save changes"
+    },
+    "roles": {
+      "role": "Role",
+      "rolePlaceholder": "Choose a role",
+      "noRolesTitle": "No active roles",
+      "noPermissionsTitle": "No active permissions",
+      "noPermissionsText": "Add permissions in the Permissions tab first.",
+      "readOnlyTitle": "This role always has every permission",
+      "readOnlyText": "Its permissions can’t be changed.",
+      "tickAll": "Tick all",
+      "untickAll": "Untick all",
+      "tickAllAria": "Tick {name} and everything below it",
+      "untickAllAria": "Untick {name} and everything below it",
+      "selected": "{count} of {total} ticked",
+      "unsaved": "Not saved",
+      "undo": "Undo changes",
+      "save": "Save"
+    },
+    "confirm": {
+      "save": {
+        "title": "Save changes to “{name}”?",
+        "text": "The new description and parent will be used everywhere.",
+        "button": "Yes, save"
+      },
+      "turnOff": {
+        "title": "Turn off “{name}”?",
+        "text": "Roles that have it lose it until you turn it on again. Nothing is deleted.",
+        "button": "Yes, turn off"
+      },
+      "turnOn": {
+        "title": "Turn on “{name}”?",
+        "text": "Roles that had it get it back.",
+        "button": "Yes, turn on"
+      },
+      "saveRole": {
+        "title": "Save permissions for {name}?",
+        "text": "This role will have exactly the permissions you ticked.",
+        "button": "Yes, save"
+      },
+      "discard": {
+        "title": "Discard changes to {name}?",
+        "text": "The ticks you changed are not saved and will be lost.",
+        "button": "Discard",
+        "keep": "Keep editing"
+      }
+    },
+    "toast": {
+      "created": "Permission added",
+      "updated": "Permission saved",
+      "turnedOff": "Permission turned off",
+      "turnedOn": "Permission turned on",
+      "roleSaved": "Role permissions saved"
+    },
+    "errors": {
+      "codeRequired": "Enter a code.",
+      "codeTooShort": "Use at least {min} characters.",
+      "codeInvalid": "Use only letters, digits and _ (no spaces).",
+      "codeTaken": "Another permission already has this code.",
+      "descriptionRequired": "Enter a description.",
+      "descriptionInvalid": "Enter a description of at most 255 characters.",
+      "parentInvalid": "Choose another parent: it must be active, and not this permission or one below it.",
+      "checkFields": "Check the marked fields.",
+      "notFound": "This permission no longer exists. Refresh the page.",
+      "saveFailed": "Couldn’t save. Check your connection and try again.",
+      "statusFailed": "Couldn’t change the status. Try again.",
+      "hasActiveChildren": "Turn off the permissions below this one first.",
+      "parentInactive": "Turn on its parent permission first.",
+      "roleProtected": "This role always has every permission, so it can’t be changed.",
+      "rolePermissionOff": "A ticked permission is no longer active. Refresh the page and try again.",
+      "roleNotFound": "This role no longer exists. Refresh the page."
+    }
+  }
+}

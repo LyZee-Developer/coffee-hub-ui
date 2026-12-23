@@ -151,6 +151,12 @@ export const SETTINGS_SECTIONS: AppLink[] = [
     to: "/settings/branch",
   },
   {
+    labelKey: "settings.permissions.title",
+    descriptionKey: "settings.permissions.description",
+    icon: "i-lucide-shield-check",
+    to: "/settings/permissions",
+  },
+  {
     labelKey: "settings.display.title",
     descriptionKey: "settings.display.description",
     icon: "i-lucide-sun-moon",

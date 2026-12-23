@@ -63,7 +63,7 @@ async function onSelect(branchId: number) {
 
 async function onRetry() {
   loading.value = true
-  await auth.fetchMe()
+  auth.restoreSession()
   loading.value = false
   if (!auth.session && !auth.loadFailed) await navigateTo('/login', { replace: true })
 }

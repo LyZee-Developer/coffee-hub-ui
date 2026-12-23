@@ -36,9 +36,11 @@ export default defineNuxtConfig({
     }
   },
 
-  // The browser only talks to this Nuxt server; /api/** is forwarded to Spring Boot (no CORS)
+  // The browser only talks to this Nuxt server; /api/** is forwarded to Spring Boot (no CORS).
+  // The browser leaves out the API version (owner's choice 2026-12-21): /api/auth/login -> /api/v1/auth/login.
+  // When the backend moves to a new version, change it here only.
   routeRules: {
-    '/api/**': { proxy: `${backendUrl}/api/**` }
+    '/api/**': { proxy: `${backendUrl}/api/v1/**` }
   },
 
   compatibilityDate: '2026-06-30',
@@ -69,8 +71,8 @@ export default defineNuxtConfig({
   // No URL prefix: /employees stays /employees in both languages.
   i18n: {
     locales: [
-      { code: 'km', language: 'km-KH', name: 'ខ្មែរ', files: ['km/app.json', 'km/auth.json'] },
-      { code: 'en', language: 'en-US', name: 'English', files: ['en/app.json', 'en/auth.json'] }
+      { code: 'km', language: 'km-KH', name: 'ខ្មែរ', files: ['km/app.json', 'km/auth.json', 'km/branches.json', 'km/employees.json', 'km/permissions.json'] },
+      { code: 'en', language: 'en-US', name: 'English', files: ['en/app.json', 'en/auth.json', 'en/branches.json', 'en/employees.json', 'en/permissions.json'] }
     ],
     defaultLocale: 'km',
     strategy: 'no_prefix',

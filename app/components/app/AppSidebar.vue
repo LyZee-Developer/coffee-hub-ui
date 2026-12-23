@@ -83,6 +83,7 @@
 import type { NavigationMenuItem } from '@nuxt/ui'
 import { useAuthStore } from '~/store/auth'
 import { HOME_LINK, SETTINGS_LINK } from '~/constant/NavigationConstant'
+import type { AppLink } from '~/constant/NavigationConstant'
 
 // Constants
 const { t, locale } = useI18n()
@@ -103,14 +104,7 @@ const employeeName = computed(() => {
 // Same pages as the Home cards (constant/NavigationConstant.ts).
 const navigationGroups = computed<NavigationMenuItem[][]>(() => {
   const links = [HOME_LINK, ...featureLinks(role.value?.code)]
-  const items: NavigationMenuItem[] = links.map(link => ({
-    label: t(link.labelKey),
-    icon: link.icon,
-    to: link.to,
-    // Dashboard and HR stay highlighted on their card pages (e.g. /employees), which the menu doesn't do by itself.
-    active: link.sections ? isInLinkSection(link, route.path) : undefined
-  }))
-  return [[{ label: t('nav.general'), type: 'label' }, ...items]]
+  return [[{ label: t('nav.general'), type: 'label' }, ...links.map(toMenuItem)]]
 })
 
 const settingsItems = computed<NavigationMenuItem[]>(() => [{
@@ -120,4 +114,20 @@ const settingsItems = computed<NavigationMenuItem[]>(() => [{
   // Also highlighted on its sub-pages (/settings/display ...), which the menu doesn't do by itself.
   active: route.path.startsWith(SETTINGS_LINK.to)
 }])
+
+// Functions
+/**
+ * One sidebar item, no sub-menu (owner's choice 2026-12-23): HR's pages (Employees, Attendance) are the cards
+ * on the HR page, not menu entries.
+ */
+function toMenuItem(link: AppLink): NavigationMenuItem {
+  return {
+    label: t(link.labelKey),
+    icon: link.icon,
+    to: link.to,
+    // Dashboard, HR and the others stay highlighted on their card pages (e.g. /employees),
+    // which the menu doesn't do by itself.
+    active: link.sections ? isInLinkSection(link, route.path) : undefined
+  }
+}
 </script>

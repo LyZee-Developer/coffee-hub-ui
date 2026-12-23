@@ -45,15 +45,12 @@ async function onSubmit(values: LoginFormValues) {
   status.value = 'submitting'
   try {
     await auth.login({ username: values.username, password: values.password })
-    // Owner's choice (2026-12-13): every sign-in lands on /employees. The route guard sends anyone who
-    // isn't an owner on to / (or /select-branch without a current branch). Stay 'submitting' until the
-    // route changes (B2.4).
     await navigateTo(AFTER_LOGIN_PATH, { replace: true })
   } catch (error) {
     const failure = toBanner(error)
     status.value = 'idle'
     banner.value = failure
-    if (failure === 'account-locked') lockedUntil.value = toProblem(error)?.lockedUntil ?? null
+    if (failure === 'account-locked') lockedUntil.value = toProblem(error)?.data?.lockedUntil ?? null
     await loginForm.value?.resetAfterFailure(failure)
   }
 }

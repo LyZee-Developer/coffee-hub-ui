@@ -14,11 +14,26 @@ export type MaybeRole = string | null | undefined
 const OWNER_ROLE_CODE = 'OWNER'
 
 /**
+ * Role checks are paused with sign-in security (owner's choice 2026-12-20), and the menu follows that:
+ * every role sees the owner's pages for now (owner's choice 2026-12-23). Set to false when security comes back.
+ */
+const ROLE_CHECKS_PAUSED = true
+
+/**
  * True for the business owner.
  * @example isOwner(auth.session?.employee.role.code)
  */
 export function isOwner(role: MaybeRole): boolean {
   return role === OWNER_ROLE_CODE
+}
+
+/**
+ * True when the role may open the owner's pages (Dashboard, HR, Employee Report). Every role may while
+ * role checks are paused (ROLE_CHECKS_PAUSED); after that, only the owner.
+ * @example canOpenOwnerPages(auth.session?.employee.role.code)
+ */
+export function canOpenOwnerPages(role: MaybeRole): boolean {
+  return ROLE_CHECKS_PAUSED || isOwner(role)
 }
 
 /**

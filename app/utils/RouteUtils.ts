@@ -3,7 +3,7 @@
  */
 
 /**
- * Where a successful sign-in goes (owner's choice 2026-12-13). The route guard sends anyone who may not see
- * this page (non-owners) on to `/`, or to `/select-branch` when they have no current branch.
+ * Where a successful sign-in goes: Home (owner's choice 2026-12-21). Every role may open it, and it works
+ * without a current branch (choosing a branch is not available while sign-in security is paused).
  */
-export const AFTER_LOGIN_PATH = '/employees'
+export const AFTER_LOGIN_PATH = '/'

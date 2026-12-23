@@ -1,0 +1,39 @@
+import type { PageResponse } from '~/types/page'
+import type { EmployeeListQuery, EmployeeRequest, EmployeeResponse, EmployeeStatusRequest } from '~/types/employee'
+
+/**
+ * HTTP calls for /employees (Organisation management contract, Phase 4). One function per endpoint the UI uses.
+ * Stateless: no store, no navigation. On failure each function throws the FetchError from `useApi()`.
+ * Call it inside store actions, not at module level.
+ */
+export function useEmployeeService() {
+  const api = useApi()
+
+  /** One page of employees, sorted by employee code. Filters left undefined are not sent. GET /employees */
+  function list(query: EmployeeListQuery) {
+    return api<PageResponse<EmployeeResponse>>('/employees', { query: { ...query, sort: 'employeeCode,asc' } })
+  }
+
+  /** Creates an employee; it starts active, without a login. POST /employees (201) */
+  function create(body: EmployeeRequest) {
+    return api<EmployeeResponse>('/employees', { method: 'POST', body })
+  }
+
+  /** Replaces every field of an employee, branches included. PUT /employees/{id} */
+  function update(id: number, body: EmployeeRequest) {
+    return api<EmployeeResponse>(`/employees/${id}`, { method: 'PUT', body })
+  }
+
+  /** Turns an employee off (the app's "delete") or back on. PATCH /employees/{id}/status */
+  function changeStatus(id: number, active: boolean) {
+    const body: EmployeeStatusRequest = { active }
+    return api<EmployeeResponse>(`/employees/${id}/status`, { method: 'PATCH', body })
+  }
+
+  return {
+    list,
+    create,
+    update,
+    changeStatus
+  }
+}

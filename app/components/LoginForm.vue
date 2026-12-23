@@ -322,8 +322,10 @@ const FAILURE_RULES: Partial<Record<LoginFormBanner, FailureRule>> = {
   'server-error': { clearPassword: false, focus: 'submit' }
 }
 
-// Username rule from the Organisation contract (login): 3-50 letters, digits, dot, underscore or dash.
-const USERNAME_PATTERN = /^[A-Za-z0-9._-]{3,50}$/
+// Sign-in checks only the length, not which characters are used (owner's choice 2026-12-21), so every
+// existing account can sign in (e.g. 'admin@9900'). A wrong username gets the server's INVALID_CREDENTIALS.
+const USERNAME_MIN_LENGTH = 3
+const USERNAME_MAX_LENGTH = 50
 
 const form = useTemplateRef('form')
 const root = useTemplateRef('root')
@@ -415,7 +417,7 @@ function validate(values: Partial<LoginFormValues>): FormError[] {
 
   if (!username) {
     errors.push({ name: 'username', message: t(loginFormMessages.usernameRequired) })
-  } else if (!USERNAME_PATTERN.test(username)) {
+  } else if (username.length < USERNAME_MIN_LENGTH || username.length > USERNAME_MAX_LENGTH) {
     errors.push({ name: 'username', message: t(loginFormMessages.usernameInvalid) })
   }
 

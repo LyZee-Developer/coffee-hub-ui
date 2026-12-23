@@ -8,6 +8,10 @@
     "backToHome": "Back to home",
     "accountLoadFailed": "We couldn't load your account. Check your connection and try again."
   },
+  "confirm": {
+    "close": "Close",
+    "cancel": "Cancel"
+  },
   "language": {
     "change": "Change language"
   },
@@ -131,15 +135,77 @@
     "backToSettings": "Back to settings",
     "password": {
       "title": "Change password",
-      "description": "Update the password you use to sign in"
+      "description": "Update the password you use to sign in",
+      "signedInAs": "Signed in as {username}",
+      "changeTitle": "Change with your current password",
+      "changeText": "Enter your current password, then choose a new one.",
+      "resetTitle": "Reset without the current password",
+      "resetText": "Forgot it? Type the password, then choose a new one. Your current password stops working right away.",
+      "fields": {
+        "current": "Current password",
+        "new": "New password",
+        "confirm": "Confirm new password",
+        "default": "Password"
+      },
+      "placeholders": {
+        "current": "Your current password",
+        "new": "At least 8 characters",
+        "confirm": "Type the new password again",
+        "default": "Type the password"
+      },
+      "forgot": "Forgot current password?",
+      "remember": "I remember my password",
+      "show": "Show password",
+      "hide": "Hide password",
+      "rules": {
+        "title": "Rules for the new password",
+        "minLength": "At least {count} characters",
+        "notUsername": "Not the same as your username",
+        "matches": "Both new passwords match"
+      },
+      "submitChange": "Change password",
+      "submitReset": "Reset password",
+      "confirm": {
+        "changeTitle": "Change your password?",
+        "changeText": "From now on, sign in with your new password.",
+        "changeButton": "Yes, change",
+        "resetTitle": "Reset your password?",
+        "resetText": "Your current password stops working. From now on, sign in with the new password.",
+        "resetButton": "Yes, reset"
+      },
+      "toast": {
+        "changed": "Password changed",
+        "reset": "Password reset"
+      },
+      "errors": {
+        "currentRequired": "Enter your current password.",
+        "newRequired": "Enter a new password.",
+        "tooShort": "Use at least 8 characters.",
+        "tooLong": "Use at most 128 characters.",
+        "tooManyBytes": "This password is too long. Use fewer Khmer letters or symbols.",
+        "sameAsUsername": "The password can’t be the same as your username.",
+        "sameAsCurrent": "Choose a password different from the current one.",
+        "confirmRequired": "Type the new password again.",
+        "mismatch": "The passwords don’t match.",
+        "currentWrong": "The current password is wrong.",
+        "locked": "Your login is locked after too many wrong passwords. Try again later, or reset your password.",
+        "disabled": "Your login is turned off. Ask the owner to turn it back on.",
+        "noLogin": "Your account has no login, so there is no password to change.",
+        "newRejected": "The server didn’t accept this password. Try another one.",
+        "saveFailed": "Couldn’t save the password. Check your connection and try again.",
+        "defaultRequired": "Enter the password.",
+        "defaultWrong": "The password is wrong.",
+        "sameAsDefault": "Choose a new password different from this one."
+      },
+      "defaultHelp": "Ask the owner for this password if you don’t know it."
     },
     "shifts": {
       "title": "Shift settings",
       "description": "Shift times and who works when"
     },
     "branch": {
-      "title": "Branch details",
-      "description": "Name, address and opening hours"
+      "title": "Branch",
+      "description": "Create, change and turn off your branches"
     },
     "display": {
       "title": "Language and display",
@@ -150,6 +216,10 @@
       "light": "Light",
       "dark": "Dark",
       "system": "Same as device"
+    },
+    "permissions": {
+      "title": "Permissions",
+      "description": "Create permissions and choose what each role may do"
     }
   }
 }

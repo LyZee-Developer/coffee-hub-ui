@@ -1,0 +1,88 @@
+{
+  "branches": {
+    "page": {
+      "title": "Branch",
+      "subtitle": "Your café's branches. A deleted branch is turned off and can be restored.",
+      "create": "Create branch",
+      "viewAria": "Show branches as",
+      "viewTable": "Table",
+      "viewCards": "Cards",
+      "emptyTitle": "No branches yet",
+      "emptyText": "Add your first branch to start taking orders there.",
+      "loadFailedTitle": "Couldn't load branches",
+      "loadFailedText": "Check your connection, then try again.",
+      "range": "{from}–{to} of {total}"
+    },
+    "fields": {
+      "code": "Code",
+      "name": "Name (Khmer)",
+      "nameEn": "Name (English)",
+      "phone": "Phone",
+      "address": "Address",
+      "city": "City",
+      "employeeCount": "Employees",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Turned off"
+    },
+    "employeeCount": "No employees | 1 employee | {count} employees",
+    "actions": {
+      "edit": "Edit",
+      "editAria": "Edit {name}",
+      "delete": "Delete",
+      "deleteAria": "Delete {name}",
+      "restore": "Restore",
+      "restoreAria": "Restore {name}"
+    },
+    "form": {
+      "createTitle": "Create branch",
+      "editTitle": "Edit branch",
+      "description": "Code and Khmer name are required.",
+      "required": "Required",
+      "codePlaceholder": "e.g. BKK-01",
+      "namePlaceholder": "e.g. បឹងកេងកង",
+      "nameEnPlaceholder": "e.g. BKK1",
+      "phonePlaceholder": "e.g. 012 345 678",
+      "cityPlaceholder": "e.g. Phnom Penh",
+      "addressPlaceholder": "Street, house number",
+      "cancel": "Cancel",
+      "create": "Create branch",
+      "save": "Save changes",
+      "errors": {
+        "codeRequired": "Enter a code.",
+        "codeInvalid": "Use letters, digits and - only.",
+        "nameRequired": "Enter the Khmer name."
+      }
+    },
+    "toast": {
+      "created": "Branch created",
+      "updated": "Changes saved",
+      "deleted": "{name} was turned off",
+      "restored": "{name} was restored"
+    },
+    "errors": {
+      "codeTaken": "Another branch already has this code.",
+      "nameTaken": "Another branch already has this name.",
+      "invalidField": "Check this field.",
+      "checkFields": "Some fields need a change. Check the marked fields.",
+      "notFound": "This branch no longer exists. Reload the page.",
+      "saveFailed": "Couldn't save. Check your connection, then try again.",
+      "lastActive": "This is your only active branch. Create or restore another branch first.",
+      "statusFailed": "Couldn't change the branch. Check your connection, then try again."
+    },
+    "confirm": {
+      "saveTitle": "Save changes to {name}?",
+      "saveText": "The new details show everywhere this branch appears, right away.",
+      "saveConfirm": "Save changes",
+      "deleteTitle": "Delete {name}?",
+      "deleteText": "The branch is turned off and disappears from everyone's branch list. Its data is kept, and you can restore it later.",
+      "deleteConfirm": "Delete",
+      "restoreTitle": "Restore {name}?",
+      "restoreText": "The branch is turned back on and appears in everyone's branch list again.",
+      "restoreConfirm": "Restore"
+    }
+  }
+}

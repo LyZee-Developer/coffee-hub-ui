@@ -1,0 +1,151 @@
+{
+  "employees": {
+    "page": {
+      "title": "Employees",
+      "subtitle": "People who work at your café. A deleted employee is turned off and can be restored.",
+      "create": "Add employee",
+      "viewAria": "Show employees as",
+      "viewTable": "Table",
+      "viewCards": "Cards",
+      "emptyTitle": "No employees yet",
+      "emptyText": "Add your first employee, then choose the branches they work in.",
+      "noMatchTitle": "No employees match",
+      "noMatchText": "Try other words or clear the filters.",
+      "loadFailedTitle": "Couldn't load employees",
+      "loadFailedText": "Check your connection, then try again.",
+      "range": "{from}–{to} of {total}"
+    },
+    "filters": {
+      "search": "Search employees",
+      "searchPlaceholder": "Search by code, name or phone",
+      "role": "Filter by role",
+      "allRoles": "All roles",
+      "branch": "Filter by branch",
+      "allBranches": "All branches",
+      "status": "Filter by status",
+      "allStatuses": "All statuses",
+      "clear": "Clear filters"
+    },
+    "fields": {
+      "employeeCode": "Code",
+      "fullName": "Full name (Khmer)",
+      "fullNameEn": "Full name (English)",
+      "gender": "Gender",
+      "dateOfBirth": "Date of birth",
+      "cardIdentityNo": "ID card number",
+      "phone1": "Phone",
+      "phone2": "Second phone",
+      "address": "Address",
+      "jobTitle": "Job title",
+      "hireDate": "Hire date",
+      "endDate": "End date",
+      "role": "Role",
+      "branches": "Branches",
+      "status": "Status",
+      "actions": "Actions",
+      "createdAt": "Created",
+      "createdBy": "Created by",
+      "updatedAt": "Last changed",
+      "updatedBy": "Changed by"
+    },
+    "gender": {
+      "MALE": "Male",
+      "FEMALE": "Female",
+      "OTHER": "Other"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Turned off"
+    },
+    "branches": {
+      "all": "All branches",
+      "none": "No branch",
+      "more": "+{count}"
+    },
+    "login": {
+      "has": "Login: {username}",
+      "none": "No login yet"
+    },
+    "actions": {
+      "view": "View",
+      "viewAria": "View {name}",
+      "edit": "Edit",
+      "editAria": "Edit {name}",
+      "delete": "Delete",
+      "deleteAria": "Delete {name}",
+      "restore": "Restore",
+      "restoreAria": "Restore {name}"
+    },
+    "detail": {
+      "close": "Close",
+      "created": "Created {when}",
+      "createdBy": "Created {when} by {who}",
+      "updated": "Last changed {when}",
+      "updatedBy": "Last changed {when} by {who}",
+      "notChanged": "Not changed since it was created"
+    },
+    "form": {
+      "createTitle": "Add employee",
+      "editTitle": "Edit employee",
+      "description": "Full name, gender, role and branches are required. The code is given automatically.",
+      "personal": "Personal details",
+      "contact": "Contact",
+      "work": "Work",
+      "required": "Required",
+      "fullNamePlaceholder": "e.g. សុខ ស្រីនាង",
+      "fullNameEnPlaceholder": "e.g. Sok Sreyneang",
+      "cardPlaceholder": "National ID card number",
+      "phonePlaceholder": "e.g. 012 345 678",
+      "addressPlaceholder": "Street, house number, city",
+      "rolePlaceholder": "Choose a role",
+      "jobTitlePlaceholder": "e.g. Barista",
+      "branchesPlaceholder": "Choose branches",
+      "ownerBranches": "An owner works in every branch, so no branch needs to be chosen.",
+      "endDateHelp": "Only for your records: it doesn't turn the employee off.",
+      "optionsFailed": "Couldn't load the roles and branches to choose from.",
+      "cancel": "Cancel",
+      "create": "Add employee",
+      "save": "Save changes",
+      "errors": {
+        "fullNameRequired": "Enter the full name in Khmer.",
+        "genderRequired": "Choose a gender.",
+        "roleRequired": "Choose a role.",
+        "branchesRequired": "Choose at least one branch."
+      },
+      "noBranchesTitle": "No active branch yet",
+      "noBranchesText": "Every employee except an owner works in at least one branch. Create a branch first, then come back.",
+      "goToBranches": "Go to Branch"
+    },
+    "toast": {
+      "created": "Employee {code} added",
+      "updated": "Changes saved",
+      "deleted": "{name} was turned off",
+      "restored": "{name} was restored"
+    },
+    "errors": {
+      "cardTaken": "Another employee already has this ID card number.",
+      "lastOwnerRole": "This is the only active owner. Make someone else owner first.",
+      "lastOwnerStatus": "This is the only active owner, and the café must always have one. Make someone else owner first.",
+      "roleInactive": "Choose an active role.",
+      "branchesInvalid": "Choose active branches, each only once.",
+      "endBeforeHire": "The end date can't be before the hire date.",
+      "birthNotPast": "The date of birth must be in the past.",
+      "invalidField": "Check this field.",
+      "checkFields": "Some fields need a change. Check the marked fields.",
+      "notFound": "This employee no longer exists. Reload the page.",
+      "saveFailed": "Couldn't save. Check your connection, then try again.",
+      "statusFailed": "Couldn't change the employee. Check your connection, then try again."
+    },
+    "confirm": {
+      "saveTitle": "Save changes to {name}?",
+      "saveText": "The new details, role and branches apply right away.",
+      "saveConfirm": "Save changes",
+      "deleteTitle": "Delete {name}?",
+      "deleteText": "The employee is turned off and can't sign in. Their data is kept, and you can restore them later.",
+      "deleteConfirm": "Delete",
+      "restoreTitle": "Restore {name}?",
+      "restoreText": "The employee is turned back on and can work again.",
+      "restoreConfirm": "Restore"
+    }
+  }
+}

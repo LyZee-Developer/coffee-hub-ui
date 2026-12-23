@@ -1,15 +1,15 @@
 import { OWNER_ONLY_LINKS } from '~/constant/NavigationConstant'
 import { useAuthStore } from '~/store/auth'
 /**
- * Route guard (Feature 1 part B). Restores the session once with GET /auth/me, then:
+ * Route guard (Feature 1 part B). Restores the session once (from this tab's saved login answer while sign-in
+ * security is paused, see store/auth.ts), then:
  * - signed out: everything except /login goes to /login;
- * - signed in on /login: go to /employees (owner's choice 2026-12-13; non-owners are sent on below);
- * - / needs a current branch.
- * If /auth/me failed for a non-401 reason (network, 5xx) the pages show their own retry state.
+ * - signed in on /login: go to Home `/` (AFTER_LOGIN_PATH, owner's choice 2026-12-21);
+ * - owner-only pages send everyone else to Home.
  */
 export default defineNuxtRouteMiddleware(async (to) => {
   const auth = useAuthStore()
-  if (!auth.loaded) await auth.fetchMe()
+  if (!auth.loaded) auth.restoreSession()
 
   if (!auth.session) {
     if (to.path === '/login' || auth.loadFailed) return
@@ -19,18 +19,13 @@ export default defineNuxtRouteMiddleware(async (to) => {
   if (to.path === '/login') {
     return navigateTo(AFTER_LOGIN_PATH, { replace: true })
   }
-  if (to.path === '/' && !auth.currentBranch) {
-    return navigateTo('/select-branch', { replace: true })
-  }
-  // /employees is a placeholder for now and owner only, like the other HR pages. Others never saw a link,
-  // so they go home without a message. It needs no current branch.
-  const isOwnerSession = isOwner(auth.session.employee.role.code)
-  if (to.path === '/employees' && !isOwnerSession) {
-    return navigateTo('/', { replace: true })
-  }
-  // The Dashboard, HR and Employee Report pages are owner only too, the same as Employees (OWNER_ONLY_LINKS).
+  // No "Home needs a current branch" rule for now: choosing a branch (PUT /auth/current-branch) is paused with
+  // sign-in security (owner's choice 2026-12-21), so Home opens without one. Bring the rule back with the branch picker.
+  // The Dashboard, HR (Employees included) and Employee Report pages are the owner's (OWNER_ONLY_LINKS).
+  // Others never saw a link, so they go home without a message. While role checks are paused every role may
+  // open them (canOpenOwnerPages).
   const isOwnerOnlyPage = OWNER_ONLY_LINKS.some(link => isInLinkSection(link, to.path))
-  if (isOwnerOnlyPage && !isOwnerSession) {
+  if (isOwnerOnlyPage && !canOpenOwnerPages(auth.session.employee.role.code)) {
     return navigateTo('/', { replace: true })
   }
 })

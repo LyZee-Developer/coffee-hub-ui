@@ -1,4 +1,4 @@
-import { isOwner } from './PermissionUtils'
+import { canOpenOwnerPages } from './PermissionUtils'
 import type { MaybeRole } from './PermissionUtils'
 import {
   DASHBOARD_LINK,
@@ -36,7 +36,7 @@ export function isInLinkSection(link: AppLink, path: string): boolean {
  * @example reportSections('CASHIER').map(link => link.to) // ['/reports/sales']
  */
 export function reportSections(role: MaybeRole): AppLink[] {
-  if (isOwner(role)) {
+  if (canOpenOwnerPages(role)) {
     return [EMPLOYEE_REPORT_LINK, SALE_REPORT_LINK]
   }
   return [SALE_REPORT_LINK]
@@ -48,7 +48,7 @@ export function reportSections(role: MaybeRole): AppLink[] {
  */
 export function featureLinks(role: MaybeRole): AppLink[] {
   const links: AppLink[] = []
-  if (isOwner(role)) {
+  if (canOpenOwnerPages(role)) {
     links.push(DASHBOARD_LINK, HR_LINK)
   }
   return [...links, ...SHARED_LINKS]
