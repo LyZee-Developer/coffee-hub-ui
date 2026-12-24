@@ -48,6 +48,7 @@
       "updatedAt": "Last changed",
       "updatedBy": "Changed by"
     },
+    "noRole": "No role yet",
     "gender": {
       "MALE": "Male",
       "FEMALE": "Female",
@@ -87,7 +88,7 @@
     "form": {
       "createTitle": "Add employee",
       "editTitle": "Edit employee",
-      "description": "Full name, gender, role and branches are required. The code is given automatically.",
+      "description": "Full name, gender and branches are required. The code is given automatically.",
       "personal": "Personal details",
       "contact": "Contact",
       "work": "Work",
@@ -109,7 +110,6 @@
       "errors": {
         "fullNameRequired": "Enter the full name in Khmer.",
         "genderRequired": "Choose a gender.",
-        "roleRequired": "Choose a role.",
         "branchesRequired": "Choose at least one branch."
       },
       "noBranchesTitle": "No active branch yet",

@@ -2,6 +2,7 @@
   Create / edit form for an employee (contract Phase 4, EmployeeRequest), in three groups:
   personal details, contact, and work (role, branches, dates).
   Checks the contract's rules before sending; the page shows server errors through `serverErrors` and `banner`.
+  A new employee gets no role (owner's choice 2026-12-24); it can be given later, so only the edit form has the role.
   An OWNER works in every branch, so the branch picker is replaced by a note when the role is OWNER.
 -->
 <template>
@@ -171,8 +172,8 @@
 
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <UFormField
+              v-if="mode === 'edit'"
               :label="t('employees.fields.role')"
-              :hint="t('employees.form.required')"
               name="roleId"
             >
               <USelectMenu
@@ -189,6 +190,7 @@
             <UFormField
               :label="t('employees.fields.jobTitle')"
               name="jobTitle"
+              :class="{ 'sm:col-span-2': mode === 'create' }"
             >
               <UInput
                 v-model="state.jobTitle"
@@ -401,9 +403,6 @@ function validate(values: Partial<EmployeeFormValues>): FormError[] {
   if (values.dateOfBirth && values.dateOfBirth > latestBirthDate.value) {
     errors.push({ name: 'dateOfBirth', message: t('employees.errors.birthNotPast') })
   }
-  if (values.roleId === undefined) {
-    errors.push({ name: 'roleId', message: t('employees.form.errors.roleRequired') })
-  }
   if (!isOwnerRoleChosen.value && (values.branchIds?.length ?? 0) === 0) {
     errors.push({ name: 'branchIds', message: t('employees.form.errors.branchesRequired') })
   }
@@ -446,12 +445,12 @@ function toFormValues(employee: EmployeeResponse): EmployeeFormValues {
     jobTitle: employee.jobTitle ?? '',
     hireDate: employee.hireDate ?? '',
     endDate: employee.endDate ?? '',
-    roleId: employee.role.id,
+    roleId: employee.role?.id,
     branchIds: employee.branches.map(branch => branch.id)
   }
 }
 
-/** Only called after validate() passed, so gender and roleId are set. */
+/** Only called after validate() passed, so gender is set. */
 function toRequest(values: EmployeeFormValues): EmployeeRequest {
   return {
     fullName: values.fullName.trim(),
@@ -465,7 +464,8 @@ function toRequest(values: EmployeeFormValues): EmployeeRequest {
     jobTitle: values.jobTitle.trim() || null,
     hireDate: values.hireDate || null,
     endDate: values.endDate || null,
-    roleId: values.roleId as number,
+    // No role is sent as null. On edit the current role must be sent, or the server takes it away.
+    roleId: values.roleId ?? null,
     // The server ignores branches for an owner; send none so the request says what will be saved.
     branchIds: isOwnerRoleChosen.value ? [] : [...values.branchIds]
   }

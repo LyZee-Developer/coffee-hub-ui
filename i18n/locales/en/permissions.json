@@ -8,7 +8,7 @@
       "loadFailedTitle": "Couldn’t load the permissions",
       "loadFailedText": "Check your connection and try again.",
       "emptyTitle": "No permissions yet",
-      "emptyText": "Add a group first, e.g. “Employees”, then add its permissions below it.",
+      "emptyText": "Add what people can do in the app, e.g. “View employees”.",
       "noMatchTitle": "No permission matches"
     },
     "filters": {
@@ -24,19 +24,15 @@
     },
     "actions": {
       "add": "Add permission",
-      "addBelow": "Add below",
-      "addBelowAria": "Add a permission below {name}",
       "edit": "Edit",
       "editAria": "Edit {name}",
       "turnOff": "Turn off",
       "turnOffAria": "Turn off {name}",
       "turnOn": "Turn on",
-      "turnOnAria": "Turn on {name}",
-      "showBelowAria": "Show permissions below {name}"
+      "turnOnAria": "Turn on {name}"
     },
     "fields": {
       "code": "Code",
-      "parent": "Parent permission",
       "description": "Description"
     },
     "form": {
@@ -44,11 +40,9 @@
       "editTitle": "Edit permission",
       "description": "A permission is one thing people can do, such as viewing employees.",
       "descriptionPlaceholder": "e.g. View employees",
-      "codePlaceholder": "e.g. employee_view",
-      "codeHelp": "2–50 letters, digits or _. It can’t be changed later.",
+      "codePlaceholder": "e.g. employee.view",
+      "codeHelp": "2–50 letters, digits or _, with single dots between words. It can’t be changed later.",
       "codeLocked": "The code can’t be changed.",
-      "parentPlaceholder": "None (top level)",
-      "parentHelp": "The group it belongs to. Leave empty for the top level.",
       "cancel": "Cancel",
       "create": "Add permission",
       "save": "Save changes"
@@ -63,8 +57,6 @@
       "readOnlyText": "Its permissions can’t be changed.",
       "tickAll": "Tick all",
       "untickAll": "Untick all",
-      "tickAllAria": "Tick {name} and everything below it",
-      "untickAllAria": "Untick {name} and everything below it",
       "selected": "{count} of {total} ticked",
       "unsaved": "Not saved",
       "undo": "Undo changes",
@@ -73,7 +65,7 @@
     "confirm": {
       "save": {
         "title": "Save changes to “{name}”?",
-        "text": "The new description and parent will be used everywhere.",
+        "text": "The new description will be used everywhere.",
         "button": "Yes, save"
       },
       "turnOff": {
@@ -108,17 +100,14 @@
     "errors": {
       "codeRequired": "Enter a code.",
       "codeTooShort": "Use at least {min} characters.",
-      "codeInvalid": "Use only letters, digits and _ (no spaces).",
+      "codeInvalid": "Use only letters, digits and _, with single dots between words (no spaces).",
       "codeTaken": "Another permission already has this code.",
       "descriptionRequired": "Enter a description.",
       "descriptionInvalid": "Enter a description of at most 255 characters.",
-      "parentInvalid": "Choose another parent: it must be active, and not this permission or one below it.",
       "checkFields": "Check the marked fields.",
       "notFound": "This permission no longer exists. Refresh the page.",
       "saveFailed": "Couldn’t save. Check your connection and try again.",
       "statusFailed": "Couldn’t change the status. Try again.",
-      "hasActiveChildren": "Turn off the permissions below this one first.",
-      "parentInactive": "Turn on its parent permission first.",
       "roleProtected": "This role always has every permission, so it can’t be changed.",
       "rolePermissionOff": "A ticked permission is no longer active. Refresh the page and try again.",
       "roleNotFound": "This role no longer exists. Refresh the page."

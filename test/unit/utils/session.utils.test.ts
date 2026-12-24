@@ -27,9 +27,15 @@ describe('isSavedSession', () => {
     expect(isSavedSession({})).toBe(false)
   })
 
-  it('rejects a saved value without the role code the menus need', () => {
+  it('accepts an employee without a role, so a refresh keeps them signed in', () => {
     const withoutRole = { ...FAKE_SESSION, employee: { ...FAKE_SESSION.employee, role: null } }
-    expect(isSavedSession(withoutRole)).toBe(false)
+    expect(isSavedSession(withoutRole)).toBe(true)
+  })
+
+  it('rejects a missing or broken role', () => {
+    const { role: _role, ...employeeWithoutRoleField } = FAKE_SESSION.employee
+    expect(isSavedSession({ ...FAKE_SESSION, employee: employeeWithoutRoleField })).toBe(false)
+    expect(isSavedSession({ ...FAKE_SESSION, employee: { ...FAKE_SESSION.employee, role: {} } })).toBe(false)
   })
 
   it('rejects a saved value without the branch list', () => {

@@ -1,7 +1,6 @@
 <!--
   The "Roles" tab: choose a role and tick what it may do (permission-api-design.md, 4.6 and 4.7).
   Ticks stay here until Save, which sends the COMPLETE list. ADMIN and OWNER always have everything: read-only.
-  A parent does not include its children, so every box is ticked on its own; "All" ticks a whole branch of the tree.
   Data path: this component -> store/permission -> service/role -> API.
 -->
 <template>
@@ -51,7 +50,7 @@
     </div>
 
     <UEmpty
-      v-else-if="tree.length === 0"
+      v-else-if="activePermissions.length === 0"
       icon="i-lucide-shield-plus"
       :title="t('permissions.roles.noPermissionsTitle')"
       :description="t('permissions.roles.noPermissionsText')"
@@ -69,35 +68,35 @@
         :description="t('permissions.roles.readOnlyText')"
       />
 
-      <PermissionTree
-        v-model:expanded-codes="expandedCodes"
-        :nodes="tree"
-        class="rounded-xl bg-default p-3 ring ring-default sm:p-4"
-      >
-        <template #default="{ node: { permission, children } }">
-          <div class="flex items-start gap-2 py-1.5">
+      <div class="rounded-xl bg-default p-3 ring ring-default sm:p-4">
+        <UButton
+          v-if="!isReadOnly"
+          type="button"
+          color="neutral"
+          variant="soft"
+          size="xs"
+          :disabled="saving"
+          :label="isEverythingTicked ? t('permissions.roles.untickAll') : t('permissions.roles.tickAll')"
+          class="mb-2"
+          @click="tick(activeCodes, !isEverythingTicked)"
+        />
+        <ul class="flex flex-col gap-1">
+          <li
+            v-for="permission in activePermissions"
+            :key="permission.code"
+            class="py-1.5"
+          >
             <UCheckbox
               :model-value="selectedCodes.includes(permission.code)"
               :label="permission.description"
               :description="permission.code"
               :disabled="isReadOnly || saving"
-              :ui="{ root: 'min-w-0 flex-1', label: 'break-words', description: 'break-all text-caption' }"
+              :ui="{ label: 'break-words', description: 'break-all text-caption' }"
               @update:model-value="value => tick([permission.code], value === true)"
             />
-            <UButton
-              v-if="children.length > 0 && !isReadOnly"
-              type="button"
-              color="neutral"
-              variant="ghost"
-              size="xs"
-              :disabled="saving"
-              :label="isBranchTicked(permission.code) ? t('permissions.roles.untickAll') : t('permissions.roles.tickAll')"
-              :aria-label="isBranchTicked(permission.code) ? t('permissions.roles.untickAllAria', { name: permission.description }) : t('permissions.roles.tickAllAria', { name: permission.description })"
-              @click="tick(branchCodes(permission.code), !isBranchTicked(permission.code))"
-            />
-          </div>
-        </template>
-      </PermissionTree>
+          </li>
+        </ul>
+      </div>
 
       <div
         v-if="!isReadOnly"
@@ -148,7 +147,6 @@
 <script setup lang="ts">
 // Imports
 import ConfirmModal from '~/components/common/ConfirmModal.vue'
-import PermissionTree from '~/components/permission/PermissionTree.vue'
 import { usePermissionStore } from '~/store/permission'
 
 // Constants
@@ -170,8 +168,6 @@ onMounted(() => {
 // Refs
 /** The ticks on screen; they become the role's permissions only after Save. */
 const selectedCodes = ref<string[]>([])
-/** Codes of the permissions whose children are shown. Empty = all closed, as the page starts. */
-const expandedCodes = ref<string[]>([])
 const saving = ref(false)
 const confirmOpen = ref(false)
 const confirmAction = ref<ConfirmAction>('saveRole')
@@ -189,7 +185,8 @@ const roleName = computed(() => roleItems.value.find(role => role.value === stor
 
 /** Only switched-on permissions can be given to a role (design 4.7). */
 const activePermissions = computed(() => (store.list ?? []).filter(permission => permission.active))
-const tree = computed(() => buildPermissionTree(activePermissions.value))
+const activeCodes = computed(() => activePermissions.value.map(permission => permission.code))
+const isEverythingTicked = computed(() => activeCodes.value.every(code => selectedCodes.value.includes(code)))
 
 const isReadOnly = computed(() => store.rolePermissions?.allPermissions === true)
 const hasChanges = computed(() =>
@@ -242,15 +239,6 @@ function tick(codes: string[], isOn: boolean) {
 
 function resetTicks() {
   selectedCodes.value = [...(store.rolePermissions?.permissionCodes ?? [])]
-}
-
-/** The permission and everything below it. */
-function branchCodes(code: string): string[] {
-  return [...codesFrom(activePermissions.value, code)]
-}
-
-function isBranchTicked(code: string): boolean {
-  return branchCodes(code).every(branchCode => selectedCodes.value.includes(branchCode))
 }
 
 function openConfirm(action: ConfirmAction) {

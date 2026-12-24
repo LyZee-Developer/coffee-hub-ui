@@ -1,6 +1,6 @@
 <!--
   /settings/permissions (permission-api-design.md, APPROVED 2026-12-24), two tabs:
-  - Permissions: create and manage what can be done in the app, as a tree;
+  - Permissions: create and manage what can be done in the app;
   - Roles: tick what each role may do.
   ADMIN only in the contract; role checks are paused (owner's choice 2026-12-20), so the page has no guard yet.
 -->

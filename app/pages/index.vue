@@ -94,7 +94,7 @@ const todayText = computed(() => {
 
 const encouragements = computed(() => translatedList('home.encouragements'))
 
-const cards = computed(() => featureLinks(auth.session?.employee.role.code).map(link => ({
+const cards = computed(() => featureLinks(auth.session?.employee.role?.code).map(link => ({
   to: link.to,
   icon: link.icon,
   label: t(link.labelKey),

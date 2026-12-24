@@ -25,7 +25,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   // Others never saw a link, so they go home without a message. While role checks are paused every role may
   // open them (canOpenOwnerPages).
   const isOwnerOnlyPage = OWNER_ONLY_LINKS.some(link => isInLinkSection(link, to.path))
-  if (isOwnerOnlyPage && !canOpenOwnerPages(auth.session.employee.role.code)) {
+  if (isOwnerOnlyPage && !canOpenOwnerPages(auth.session.employee.role?.code)) {
     return navigateTo('/', { replace: true })
   }
 })

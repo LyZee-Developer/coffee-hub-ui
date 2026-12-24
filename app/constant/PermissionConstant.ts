@@ -5,8 +5,8 @@ import type { PermissionStatusFilter } from '~/types/permission'
  * The server checks the same rules; the form checks them first so people see mistakes before saving.
  */
 
-/** Code: letters, digits or '_'. The server stores it in lower case. */
-export const PERMISSION_CODE_PATTERN = /^[A-Za-z0-9_]+$/
+/** Code: letters, digits or '_', with single dots between words (employee.view). The server stores it in lower case. */
+export const PERMISSION_CODE_PATTERN = /^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)*$/
 export const PERMISSION_CODE_MIN_LENGTH = 2
 
 /** Longest text the server accepts for each field. */

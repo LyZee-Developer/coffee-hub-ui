@@ -25,7 +25,8 @@ export interface EmployeeSummary {
   fullName: string
   fullNameEn: string | null
   username: string
-  role: RoleSummary
+  /** null = no role yet. */
+  role: RoleSummary | null
 }
 
 /** One company per installation, so there is no id. */

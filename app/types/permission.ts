@@ -1,11 +1,9 @@
 /** Permission types, mirroring docs/features/04-organisation/permission-api-design.md (APPROVED 2026-12-24). */
 
-/** Something a role may do. The list is flat; `parentCode` says which permission it sits under. */
+/** Something a role may do. */
 export interface PermissionResponse {
-  /** Lower case; can never change after creation. */
+  /** Lower case, e.g. employee.view; can never change after creation. */
   code: string
-  /** null = top level. */
-  parentCode: string | null
   /** The text people see. */
   description: string
   active: boolean
@@ -18,13 +16,11 @@ export interface PermissionResponse {
 /** Body of POST /permissions. */
 export interface PermissionCreateRequest {
   code: string
-  parentCode: string | null
   description: string
 }
 
-/** Body of PUT /permissions/{code}. A null `parentCode` MOVES it to the top level, so always send the current one. */
+/** Body of PUT /permissions/{code}. */
 export interface PermissionUpdateRequest {
-  parentCode: string | null
   description: string
 }
 
@@ -48,5 +44,26 @@ export interface RolePermissionsRequest {
   permissionCodes: string[]
 }
 
-/** How the page filters the list. Done in the browser, because the API's `q` can return a child without its parent. */
+/** What is in a permission (GET and PUT /permissions/{code}/items, permission-item-api-design.md). */
+export interface PermissionItemsResponse {
+  permissionCode: string
+  /** Active permissions only, sorted; [] when nothing is selected. */
+  itemCodes: string[]
+}
+
+/** Body of PUT /permissions/{code}/items: the COMPLETE new list; a code left out is taken out. */
+export interface PermissionItemsRequest {
+  itemCodes: string[]
+}
+
+/** The item codes of each permission, by the permission's code. */
+export type PermissionItemCodes = Record<string, string[]>
+
+/** A permission with at least one permission in it, as Settings > Permission groups shows it. */
+export interface PermissionGroup {
+  permission: PermissionResponse
+  items: PermissionResponse[]
+}
+
+/** How the page filters the list. */
 export type PermissionStatusFilter = 'all' | 'active' | 'inactive'

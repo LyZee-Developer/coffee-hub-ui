@@ -1,5 +1,5 @@
 <!--
-  Create or edit a permission (permission-api-design.md, 4.3 and 4.4): code, parent, description.
+  Create or edit a permission (permission-api-design.md, 4.3 and 4.4): code and description.
   The code can only be typed when creating; other rows point to it, so it never changes.
   Presentational: it checks the rules and emits; the parent component saves and passes errors back.
 -->
@@ -32,19 +32,6 @@
         />
 
         <UFormField
-          :label="t('permissions.fields.description')"
-          name="description"
-          required
-        >
-          <UInput
-            v-model="state.description"
-            :maxlength="PERMISSION_MAX_LENGTH.description"
-            :placeholder="t('permissions.form.descriptionPlaceholder')"
-            class="w-full"
-          />
-        </UFormField>
-
-        <UFormField
           :label="t('permissions.fields.code')"
           :help="permission ? t('permissions.form.codeLocked') : t('permissions.form.codeHelp')"
           name="code"
@@ -63,16 +50,14 @@
         </UFormField>
 
         <UFormField
-          :label="t('permissions.fields.parent')"
-          :help="t('permissions.form.parentHelp')"
-          name="parentCode"
+          :label="t('permissions.fields.description')"
+          name="description"
+          required
         >
-          <USelectMenu
-            v-model="state.parentCode"
-            :items="parentItems"
-            value-key="code"
-            clear
-            :placeholder="t('permissions.form.parentPlaceholder')"
+          <UInput
+            v-model="state.description"
+            :maxlength="PERMISSION_MAX_LENGTH.description"
+            :placeholder="t('permissions.form.descriptionPlaceholder')"
             class="w-full"
           />
         </UFormField>
@@ -106,7 +91,7 @@ import type { FormError } from '@nuxt/ui'
 import { PERMISSION_CODE_MIN_LENGTH, PERMISSION_MAX_LENGTH } from '~/constant/PermissionConstant'
 import type { PermissionCreateRequest, PermissionResponse } from '~/types/permission'
 import type { PermissionFormField } from '~/utils/PermissionErrorUtils'
-import type { PermissionCodeProblem } from '~/utils/PermissionTreeUtils'
+import type { PermissionCodeProblem } from '~/utils/PermissionListUtils'
 
 export interface PermissionFieldError {
   name: PermissionFormField
@@ -115,8 +100,6 @@ export interface PermissionFieldError {
 
 interface PermissionFormValues {
   code: string
-  /** Empty (null, or undefined after "clear") = top level. */
-  parentCode: string | null | undefined
   description: string
 }
 </script>
@@ -127,10 +110,6 @@ const props = defineProps<{
   open: boolean
   /** The permission being edited; null when creating. */
   permission: PermissionResponse | null
-  /** Creating below another permission: that one is chosen as the parent. */
-  initialParentCode: string | null
-  /** Every permission, to offer the possible parents. */
-  permissions: PermissionResponse[]
   saving: boolean
   serverErrors: PermissionFieldError[]
   banner: string | null
@@ -154,19 +133,12 @@ const CODE_MESSAGE_KEYS: Record<PermissionCodeProblem, string> = {
 }
 
 // Refs
-const state = reactive<PermissionFormValues>({ code: '', parentCode: null, description: '' })
-
-// Computed
-const parentItems = computed(() => parentChoices(props.permissions, props.permission).map(parent => ({
-  code: parent.code,
-  label: `${parent.description} (${parent.code})`
-})))
+const state = reactive<PermissionFormValues>({ code: '', description: '' })
 
 // Watchers
 watch(() => props.open, (isOpen) => {
   if (!isOpen) return
   state.code = props.permission?.code ?? ''
-  state.parentCode = props.permission ? props.permission.parentCode : props.initialParentCode
   state.description = props.permission?.description ?? ''
   form.value?.clear()
 })
@@ -179,19 +151,18 @@ watch(() => props.serverErrors, (errors) => {
 function onSubmit() {
   emit('submit', {
     code: normalizePermissionCode(state.code),
-    parentCode: state.parentCode ?? null,
     description: state.description.trim()
   })
 }
 
 function validate(values: Partial<PermissionFormValues>): FormError[] {
   const errors: FormError[] = []
-  if (!values.description?.trim()) {
-    errors.push({ name: 'description', message: t('permissions.errors.descriptionRequired') })
-  }
   const codeProblem = permissionCodeProblem(values.code ?? '')
   if (codeProblem) {
     errors.push({ name: 'code', message: t(CODE_MESSAGE_KEYS[codeProblem], { min: PERMISSION_CODE_MIN_LENGTH }) })
+  }
+  if (!values.description?.trim()) {
+    errors.push({ name: 'description', message: t('permissions.errors.descriptionRequired') })
   }
   return errors
 }

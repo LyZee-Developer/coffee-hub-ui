@@ -1,5 +1,5 @@
 <!--
-  The "Permissions" tab: the permission tree with search, create, edit, switch off and on.
+  The "Permissions" tab: the permission list with search, create, edit, switch off and on.
   Create saves at once; an edit or a switch asks first with ConfirmModal (owner's choice 2026-12-21).
   Data path: this component -> store/permission -> service/permission -> API.
 -->
@@ -25,7 +25,7 @@
         icon="i-lucide-plus"
         :label="t('permissions.actions.add')"
         class="justify-center"
-        @click="openForm(null, null)"
+        @click="openForm(null)"
       />
     </div>
 
@@ -55,13 +55,13 @@
       icon="i-lucide-shield-plus"
       :title="t('permissions.page.emptyTitle')"
       :description="t('permissions.page.emptyText')"
-      :actions="[{ label: t('permissions.actions.add'), color: 'primary', icon: 'i-lucide-plus', onClick: () => openForm(null, null) }]"
+      :actions="[{ label: t('permissions.actions.add'), color: 'primary', icon: 'i-lucide-plus', onClick: () => openForm(null) }]"
       variant="naked"
       class="rounded-xl bg-default py-16 ring ring-default"
     />
 
     <UEmpty
-      v-else-if="tree.length === 0"
+      v-else-if="shownPermissions.length === 0"
       icon="i-lucide-search-x"
       :title="t('permissions.page.noMatchTitle')"
       :actions="[{ label: t('permissions.filters.clear'), color: 'neutral', variant: 'soft', onClick: clearFilters }]"
@@ -69,16 +69,17 @@
       class="rounded-xl bg-default py-16 ring ring-default"
     />
 
-    <PermissionTree
+    <ul
       v-else
-      v-model:expanded-codes="expandedCodes"
-      :nodes="tree"
-      class="rounded-xl bg-default p-2 ring ring-default sm:p-3"
+      class="flex flex-col gap-1 rounded-xl bg-default p-2 ring ring-default sm:p-3"
     >
-      <template #default="{ node: { permission, children } }">
+      <li
+        v-for="permission in shownPermissions"
+        :key="permission.code"
+      >
         <div class="flex items-center gap-2 rounded-lg px-2 py-2 hover:bg-elevated/60 sm:gap-3">
           <UIcon
-            :name="children.length > 0 ? 'i-lucide-folder' : 'i-lucide-shield-check'"
+            name="i-lucide-shield-check"
             :class="['size-4 shrink-0', permission.active ? 'text-primary' : 'text-dimmed']"
             aria-hidden="true"
           />
@@ -99,18 +100,6 @@
             </p>
           </div>
           <div class="flex shrink-0">
-            <!-- A switched-off permission can't be a parent (design 4.3), so it has no "add below". -->
-            <UButton
-              v-if="permission.active"
-              type="button"
-              color="neutral"
-              variant="ghost"
-              size="sm"
-              icon="i-lucide-plus"
-              :title="t('permissions.actions.addBelow')"
-              :aria-label="t('permissions.actions.addBelowAria', { name: permission.description })"
-              @click="openForm(null, permission.code)"
-            />
             <UButton
               type="button"
               color="neutral"
@@ -119,7 +108,7 @@
               icon="i-lucide-pencil"
               :title="t('permissions.actions.edit')"
               :aria-label="t('permissions.actions.editAria', { name: permission.description })"
-              @click="openForm(permission, null)"
+              @click="openForm(permission)"
             />
             <UButton
               type="button"
@@ -133,14 +122,12 @@
             />
           </div>
         </div>
-      </template>
-    </PermissionTree>
+      </li>
+    </ul>
 
     <PermissionFormModal
       v-model:open="formOpen"
       :permission="editingPermission"
-      :initial-parent-code="initialParentCode"
-      :permissions="store.list ?? []"
       :saving="formSaving"
       :server-errors="formFieldErrors"
       :banner="formBanner"
@@ -165,7 +152,6 @@
 import ConfirmModal from '~/components/common/ConfirmModal.vue'
 import PermissionFormModal from '~/components/permission/PermissionFormModal.vue'
 import type { PermissionFieldError } from '~/components/permission/PermissionFormModal.vue'
-import PermissionTree from '~/components/permission/PermissionTree.vue'
 import type { ConfirmStatus } from '~/constant/ConfirmConstant'
 import { PERMISSION_STATUS_FILTERS } from '~/constant/PermissionConstant'
 import { usePermissionStore } from '~/store/permission'
@@ -190,14 +176,12 @@ onMounted(() => {
 
 // Refs
 const searchText = ref('')
-const statusFilter = ref<PermissionStatusFilter>('all')
-/** Codes of the permissions whose children are shown. Empty = all closed, as the page starts. */
-const expandedCodes = ref<string[]>([])
+/** Starts with the ones that are on, like every list in the app (owner's choice 2026-12-24). */
+const statusFilter = ref<PermissionStatusFilter>('active')
 
 const formOpen = ref(false)
 /** The permission being edited; null while creating. */
 const editingPermission = ref<PermissionResponse | null>(null)
-const initialParentCode = ref<string | null>(null)
 const formSaving = ref(false)
 const formFieldErrors = ref<PermissionFieldError[]>([])
 const formBanner = ref<string | null>(null)
@@ -213,15 +197,7 @@ const confirmError = ref<string | null>(null)
 // Computed
 const statusItems = computed(() => PERMISSION_STATUS_FILTERS.map(filter => ({ value: filter.value, label: t(filter.labelKey) })))
 
-const tree = computed(() =>
-  buildPermissionTree(filterPermissions(store.list ?? [], searchText.value, statusFilter.value)))
-
-// Watchers
-// While filtering, open everything so no match stays hidden in a closed branch; without a filter, close it again.
-watch([searchText, statusFilter], () => {
-  const isFiltering = searchText.value.trim() !== '' || statusFilter.value !== 'all'
-  expandedCodes.value = isFiltering ? (store.list ?? []).map(permission => permission.code) : []
-})
+const shownPermissions = computed(() => filterPermissions(store.list ?? [], searchText.value, statusFilter.value))
 
 // Functions
 /** Create saves at once; an edit asks "Save changes?" first. */
@@ -254,11 +230,10 @@ async function saveForm(values: PermissionCreateRequest) {
   formFieldErrors.value = []
   try {
     if (edited) {
-      await store.update(edited.code, { parentCode: values.parentCode, description: values.description })
+      await store.update(edited.code, { description: values.description })
     } else {
       await store.create(values)
     }
-    openBranchesAbove(values.code)
     formOpen.value = false
     showSuccess(edited ? t('permissions.toast.updated') : t('permissions.toast.created'))
   } catch (error) {
@@ -270,7 +245,7 @@ async function saveForm(values: PermissionCreateRequest) {
   }
 }
 
-/** Switches the permission off or on. Problems (e.g. children still on) show inside the dialog. */
+/** Switches the permission off or on. Problems show inside the dialog. */
 async function changeStatus(active: boolean) {
   if (!confirmPermission.value) return
   confirmError.value = null
@@ -283,9 +258,8 @@ async function changeStatus(active: boolean) {
   }
 }
 
-function openForm(permission: PermissionResponse | null, parentCode: string | null) {
+function openForm(permission: PermissionResponse | null) {
   editingPermission.value = permission
-  initialParentCode.value = parentCode
   formFieldErrors.value = []
   formBanner.value = null
   formOpen.value = true
@@ -296,15 +270,6 @@ function openConfirm(action: ConfirmAction, permission: PermissionResponse) {
   confirmPermission.value = permission
   confirmError.value = null
   confirmOpen.value = true
-}
-
-/** Opens every branch that holds this permission, so the person sees what they just saved. */
-function openBranchesAbove(code: string) {
-  const permissions = store.list ?? []
-  const codesAbove = permissions
-    .map(permission => permission.code)
-    .filter(otherCode => otherCode !== code && codesFrom(permissions, otherCode).has(code))
-  expandedCodes.value = withPermissionCodes(expandedCodes.value, codesAbove, true)
 }
 
 function clearFilters() {

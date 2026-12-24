@@ -189,7 +189,7 @@ const EMPTY_VALUE = '—'
 // Computed
 const roleName = computed(() => {
   const role = props.employee?.role
-  return role ? pickLocalizedName(role.name, role.nameEn, locale.value) : ''
+  return role ? pickLocalizedName(role.name, role.nameEn, locale.value) : t('employees.noRole')
 })
 
 /** The cards, in the same groups as the form. The names are in the header, so they are not repeated here. */

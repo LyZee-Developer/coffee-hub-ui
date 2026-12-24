@@ -45,6 +45,6 @@ const props = withDefaults(defineProps<{
 const { t } = useI18n()
 
 // Computed
-/** True when the page sits under another page than Home, e.g. /settings/shifts. */
+/** True when the page sits under another page than Home, e.g. /hr/attendance. */
 const isSubPage = computed(() => props.backTo !== '/')
 </script>

@@ -37,6 +37,6 @@ describe('isInLinkSection', () => {
 
 describe('SETTINGS_SECTIONS', () => {
   it('lists every settings page under /settings', () => {
-    expect(SETTINGS_SECTIONS.map(section => section.to)).toEqual(['/settings/password', '/settings/shifts', '/settings/branch', '/settings/permissions', '/settings/display'])
+    expect(SETTINGS_SECTIONS.map(section => section.to)).toEqual(['/settings/password', '/settings/branch', '/settings/permissions', '/settings/permission-groups', '/settings/user-permissions', '/settings/display'])
   })
 })

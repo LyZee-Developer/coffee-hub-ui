@@ -139,12 +139,6 @@ export const SETTINGS_SECTIONS: AppLink[] = [
     to: "/settings/password",
   },
   {
-    labelKey: "settings.shifts.title",
-    descriptionKey: "settings.shifts.description",
-    icon: "i-lucide-clock",
-    to: "/settings/shifts",
-  },
-  {
     labelKey: "settings.branch.title",
     descriptionKey: "settings.branch.description",
     icon: "i-lucide-store",
@@ -155,6 +149,18 @@ export const SETTINGS_SECTIONS: AppLink[] = [
     descriptionKey: "settings.permissions.description",
     icon: "i-lucide-shield-check",
     to: "/settings/permissions",
+  },
+  {
+    labelKey: "settings.permissionGroups.title",
+    descriptionKey: "settings.permissionGroups.description",
+    icon: "i-lucide-folder-lock",
+    to: "/settings/permission-groups",
+  },
+  {
+    labelKey: "settings.userPermissions.title",
+    descriptionKey: "settings.userPermissions.description",
+    icon: "i-lucide-user-cog",
+    to: "/settings/user-permissions",
   },
   {
     labelKey: "settings.display.title",

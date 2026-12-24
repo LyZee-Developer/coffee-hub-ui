@@ -71,8 +71,8 @@ export default defineNuxtConfig({
   // No URL prefix: /employees stays /employees in both languages.
   i18n: {
     locales: [
-      { code: 'km', language: 'km-KH', name: 'ខ្មែរ', files: ['km/app.json', 'km/auth.json', 'km/branches.json', 'km/employees.json', 'km/permissions.json'] },
-      { code: 'en', language: 'en-US', name: 'English', files: ['en/app.json', 'en/auth.json', 'en/branches.json', 'en/employees.json', 'en/permissions.json'] }
+      { code: 'km', language: 'km-KH', name: 'ខ្មែរ', files: ['km/app.json', 'km/auth.json', 'km/branches.json', 'km/employees.json', 'km/permissions.json', 'km/permissionGroups.json', 'km/userPermissions.json'] },
+      { code: 'en', language: 'en-US', name: 'English', files: ['en/app.json', 'en/auth.json', 'en/branches.json', 'en/employees.json', 'en/permissions.json', 'en/permissionGroups.json', 'en/userPermissions.json'] }
     ],
     defaultLocale: 'km',
     strategy: 'no_prefix',

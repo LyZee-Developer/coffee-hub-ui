@@ -24,7 +24,8 @@ export interface EmployeeResponse {
   jobTitle: string | null
   hireDate: string | null
   endDate: string | null
-  role: RoleSummary
+  /** null = no role yet; one can be given later by editing the employee. */
+  role: RoleSummary | null
   /** Active links to active branches, sorted by code. Always `[]` for an OWNER (an owner works in every branch). */
   branches: BranchSummary[]
   hasLogin: boolean
@@ -50,7 +51,8 @@ export interface EmployeeRequest {
   jobTitle: string | null
   hireDate: string | null
   endDate: string | null
-  roleId: number
+  /** null = no role. PUT with null takes the role away. */
+  roleId: number | null
   /** At least one active branch, each once. Ignored by the server for an OWNER. */
   branchIds: number[]
 }

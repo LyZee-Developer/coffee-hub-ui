@@ -19,6 +19,7 @@ export function isSavedSession(value: unknown): value is SessionResponse {
   const hasEmployeeFields = typeof employee.id === 'number'
     && typeof employee.username === 'string'
     && typeof employee.fullName === 'string'
-  const hasRoleCode = typeof employee.role?.code === 'string'
-  return hasEmployeeFields && hasRoleCode && Array.isArray(session.branches)
+  // null is fine: an employee may have no role yet (owner's choice 2026-12-24).
+  const hasValidRole = employee.role === null || typeof employee.role?.code === 'string'
+  return hasEmployeeFields && hasValidRole && Array.isArray(session.branches)
 }

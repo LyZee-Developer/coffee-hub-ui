@@ -1,0 +1,59 @@
+{
+  "permissionGroups": {
+    "page": {
+      "title": "Permission groups",
+      "subtitle": "Put permissions together in one group. A role that gets the group gets everything in it.",
+      "loadFailedTitle": "Couldn’t load the permission groups",
+      "emptyTitle": "No permission groups yet",
+      "emptyText": "Add a group, e.g. “Employees”, and choose the permissions in it.",
+      "noMatchTitle": "No permission group matches"
+    },
+    "actions": {
+      "add": "Add group",
+      "remove": "Remove group",
+      "removeAria": "Remove group {name}",
+      "clearSearch": "Clear search"
+    },
+    "row": {
+      "count": "Permissions: {count}"
+    },
+    "form": {
+      "createTitle": "Add permission group",
+      "editTitle": "Edit permission group",
+      "description": "A role that gets this group gets every permission in it.",
+      "source": "Main permission",
+      "sourceNew": "Create a new one",
+      "sourceExisting": "Use an existing one",
+      "codePlaceholder": "e.g. hr.employee",
+      "descriptionPlaceholder": "e.g. Employees",
+      "existing": "Existing permission",
+      "existingPlaceholder": "Choose a permission",
+      "items": "Permissions in this group",
+      "ticked": "Ticked: {count}",
+      "blocked": "{code} · Already contains this group"
+    },
+    "confirm": {
+      "save": {
+        "title": "Save the permissions in “{name}”?",
+        "text": "Roles that have this group get the change right away.",
+        "button": "Yes, save"
+      },
+      "remove": {
+        "title": "Remove group “{name}”?",
+        "text": "Roles that have it lose the permissions they got only through it. No permission is deleted.",
+        "button": "Yes, remove"
+      }
+    },
+    "toast": {
+      "created": "Permission group added",
+      "updated": "Permission group saved",
+      "removed": "Permission group removed"
+    },
+    "errors": {
+      "itemsRequired": "Tick at least one permission.",
+      "existingRequired": "Choose a permission.",
+      "itemsRefused": "A ticked permission is turned off, or already contains this group. Refresh the page and try again.",
+      "createdWithoutItems": "The main permission was created, but the ticked ones couldn’t be put in it. Save again."
+    }
+  }
+}

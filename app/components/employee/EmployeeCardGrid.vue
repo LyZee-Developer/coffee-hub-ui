@@ -48,7 +48,7 @@
             <span class="sr-only">{{ t('employees.fields.role') }}</span>
           </dt>
           <dd class="min-w-0 break-words">
-            {{ pickLocalizedName(employee.role.name, employee.role.nameEn, locale) }}
+            {{ employee.role ? pickLocalizedName(employee.role.name, employee.role.nameEn, locale) : t('employees.noRole') }}
           </dd>
         </div>
         <div class="flex items-start gap-2">

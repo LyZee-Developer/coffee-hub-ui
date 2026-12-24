@@ -1,0 +1,68 @@
+{
+  "userPermissions": {
+    "page": {
+      "title": "User permissions",
+      "subtitle": "Give one user extra permissions, on top of what their role may do.",
+      "loadFailedTitle": "Couldn’t load the user permissions",
+      "emptyTitle": "No user has extra permissions yet",
+      "emptyText": "Everyone can do only what their role allows. Pick a user to give them more.",
+      "noMatchTitle": "No user matches",
+      "search": "Search by name or username",
+      "clearSearch": "Clear search"
+    },
+    "actions": {
+      "add": "Add user",
+      "remove": "Remove extra permissions",
+      "removeAria": "Remove the extra permissions of {name}"
+    },
+    "row": {
+      "count": "Extra: {count}",
+      "own": "Extra permissions",
+      "included": "Included in the extra permissions",
+      "fromRole": "From the role {role}",
+      "none": "None"
+    },
+    "form": {
+      "createTitle": "Give a user permissions",
+      "editTitle": "Edit user permissions",
+      "description": "The user keeps everything their role allows. Tick what they may do as well.",
+      "user": "User",
+      "userPlaceholder": "Choose a user",
+      "userSearch": "Search by name or username",
+      "userHelp": "Only users with an active login. Change a user who is already in the list with Edit.",
+      "noUsersTitle": "No user to add",
+      "noUsersText": "Users need an active login, and the ones already in the list are changed with Edit. The owner and admins already have every permission.",
+      "chooseUserFirst": "Choose a user to see the permissions.",
+      "permissions": "Extra permissions",
+      "groupHint": "A permission group also gives everything in it.",
+      "ticked": "Extra permissions ticked: {count}",
+      "fromRole": "From role",
+      "fromRoleAndOwn": "From role and extra",
+      "give": "Give permissions"
+    },
+    "confirm": {
+      "save": {
+        "title": "Save the permissions of {name}?",
+        "text": "This user will have exactly the extra permissions you ticked. What their role allows stays.",
+        "button": "Yes, save"
+      },
+      "remove": {
+        "title": "Remove all extra permissions of {name}?",
+        "text": "This user keeps only what their role allows. You can give the permissions back later.",
+        "button": "Yes, remove"
+      }
+    },
+    "toast": {
+      "created": "Permissions given to {name}",
+      "updated": "User permissions saved",
+      "removed": "Extra permissions removed"
+    },
+    "errors": {
+      "userRequired": "Choose a user.",
+      "permissionsRequired": "Tick at least one permission.",
+      "userLoadFailed": "Couldn’t load what this user may do.",
+      "userGone": "This user no longer exists. Refresh the page.",
+      "roleProtected": "This user is an owner or admin and already has every permission. Refresh the page."
+    }
+  }
+}

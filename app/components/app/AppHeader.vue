@@ -80,7 +80,7 @@ const profileMenuItems = computed<DropdownMenuItem[][]>(() => {
   const accountItems: DropdownMenuItem[] = [
     {
       label: employeeName.value,
-      description: joinNonBlank([employee?.username, employee ? pickLocalizedName(employee.role.name, employee.role.nameEn, locale.value) : ''], ' · '),
+      description: joinNonBlank([employee?.username, employee?.role ? pickLocalizedName(employee.role.name, employee.role.nameEn, locale.value) : ''], ' · '),
       type: 'label'
     }
   ]

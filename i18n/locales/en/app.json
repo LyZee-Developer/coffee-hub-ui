@@ -199,10 +199,6 @@
       },
       "defaultHelp": "Ask the owner for this password if you don’t know it."
     },
-    "shifts": {
-      "title": "Shift settings",
-      "description": "Shift times and who works when"
-    },
     "branch": {
       "title": "Branch",
       "description": "Create, change and turn off your branches"
@@ -220,6 +216,14 @@
     "permissions": {
       "title": "Permissions",
       "description": "Create permissions and choose what each role may do"
+    },
+    "permissionGroups": {
+      "title": "Permission groups",
+      "description": "Put permissions together, so a role gets them all at once"
+    },
+    "userPermissions": {
+      "title": "User permissions",
+      "description": "Give one user extra permissions, on top of their role"
     }
   }
 }

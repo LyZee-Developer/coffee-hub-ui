@@ -33,7 +33,7 @@
     <template #role-cell="{ row }">
       <div class="min-w-0 max-w-48">
         <p class="truncate">
-          {{ pickLocalizedName(row.original.role.name, row.original.role.nameEn, locale) }}
+          {{ row.original.role ? pickLocalizedName(row.original.role.name, row.original.role.nameEn, locale) : t('employees.noRole') }}
         </p>
         <p
           v-if="row.original.jobTitle"

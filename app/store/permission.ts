@@ -24,11 +24,16 @@ export const usePermissionStore = defineStore('permission', () => {
     rolePermissionsStatus: 'idle' as PermissionLoadStatus
   })
 
-  /** Loads every permission. Keeps the old list on screen while loading. */
+  /**
+   * Loads every permission, on and off, sorted by code. The API returns only one of the two per call (design 4.1).
+   * Keeps the old list on screen while loading.
+   */
   async function loadList() {
     state.listStatus = 'loading'
     try {
-      state.list = await usePermissionService().list()
+      const service = usePermissionService()
+      const [active, inactive] = await Promise.all([service.list(true), service.list(false)])
+      state.list = [...active, ...inactive].sort((first, second) => first.code.localeCompare(second.code))
       state.listStatus = 'ready'
     } catch {
       // The page shows "couldn't load" with Try again; the reason doesn't change what the person can do.

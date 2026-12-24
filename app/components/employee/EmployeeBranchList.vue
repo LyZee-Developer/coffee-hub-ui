@@ -5,7 +5,7 @@
 <template>
   <div class="flex flex-wrap items-center gap-1">
     <UBadge
-      v-if="isOwner(employee.role.code)"
+      v-if="isOwner(employee.role?.code)"
       color="primary"
       variant="subtle"
       icon="i-lucide-store"
