@@ -139,10 +139,28 @@ export const SETTINGS_SECTIONS: AppLink[] = [
     to: "/settings/password",
   },
   {
+    labelKey: "settings.business.title",
+    descriptionKey: "settings.business.description",
+    icon: "i-lucide-building-2",
+    to: "/settings/business",
+  },
+  {
     labelKey: "settings.branch.title",
     descriptionKey: "settings.branch.description",
     icon: "i-lucide-store",
     to: "/settings/branch",
+  },
+  {
+    labelKey: "settings.userAccounts.title",
+    descriptionKey: "settings.userAccounts.description",
+    icon: "i-lucide-user-key",
+    to: "/settings/user-accounts",
+  },
+  {
+    labelKey: "settings.roles.title",
+    descriptionKey: "settings.roles.description",
+    icon: "i-lucide-users",
+    to: "/settings/roles",
   },
   {
     labelKey: "settings.permissions.title",

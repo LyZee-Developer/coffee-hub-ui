@@ -1,0 +1,92 @@
+{
+  "roles": {
+    "page": {
+      "title": "Roles",
+      "subtitle": "Create the roles of your team and choose what each one may do.",
+      "search": "Search by name or code",
+      "clearSearch": "Clear search",
+      "loadFailedTitle": "Couldn’t load the roles",
+      "emptyTitle": "No roles yet",
+      "emptyText": "Add a role, e.g. “Cashier”, then choose what it may do.",
+      "noMatchTitle": "No role matches"
+    },
+    "actions": {
+      "add": "Add role",
+      "permissions": "Choose permissions",
+      "permissionsAria": "Choose permissions for {name}",
+      "edit": "Edit",
+      "editAria": "Edit {name}",
+      "delete": "Delete",
+      "deleteAria": "Delete {name}"
+    },
+    "row": {
+      "all": "All permissions",
+      "count": "Permissions: {count}",
+      "none": "No permissions yet. Choose what this role may do.",
+      "selected": "Chosen permissions",
+      "included": "Included in the chosen permissions"
+    },
+    "fields": {
+      "code": "Code",
+      "name": "Name (Khmer)",
+      "nameEn": "Name (English)",
+      "description": "Description"
+    },
+    "form": {
+      "createTitle": "Add role",
+      "editTitle": "Edit role",
+      "createText": "After adding the role, choose what it may do.",
+      "editText": "Change the names, code or description of this role.",
+      "codePlaceholder": "e.g. BARISTA",
+      "codeHelp": "2–50 letters, digits or _. Saved in capital letters.",
+      "namePlaceholder": "e.g. អ្នកឆុងកាហ្វេ",
+      "nameEnPlaceholder": "e.g. Barista",
+      "descriptionPlaceholder": "e.g. Makes the drinks",
+      "create": "Add role",
+      "codeLocked": "The code of a built-in role can’t be changed.",
+      "descriptionReplaced": "The saved description can’t be shown here. Saving replaces it with this text; leave it empty to remove it.",
+      "fullAccessTitle": "This role will have every permission",
+      "fullAccessText": "ADMIN and OWNER can’t be changed or deleted after you add them.",
+      "save": "Save changes"
+    },
+    "permissionsForm": {
+      "title": "Permissions of {name}",
+      "description": "Tick everything this role may do. A permission group also gives everything in it.",
+      "legend": "Permissions"
+    },
+    "confirm": {
+      "save": {
+        "title": "Save changes to {name}?",
+        "text": "The new details apply right away, and the saved description is replaced by the one in the form.",
+        "button": "Yes, save"
+      },
+      "delete": {
+        "title": "Delete {name}?",
+        "text": "This role can no longer be given to employees. You can’t bring it back in the app yet, and its code can’t be used again.",
+        "button": "Yes, delete"
+      },
+      "permissions": {
+        "title": "Save permissions for {name}?",
+        "text": "This role will have exactly the permissions you ticked.",
+        "button": "Yes, save"
+      }
+    },
+    "toast": {
+      "created": "Role {name} added",
+      "updated": "Role saved",
+      "deleted": "Role {name} deleted"
+    },
+    "errors": {
+      "codeRequired": "Enter a code.",
+      "codeTooShort": "Use at least {min} characters.",
+      "codeInvalid": "Use only letters A–Z, digits and _ (no spaces).",
+      "codeTaken": "This code is already used, maybe by a deleted role.",
+      "nameRequired": "Enter the name in Khmer.",
+      "invalidField": "Check this field.",
+      "codeBuiltIn": "ADMIN, OWNER, MANAGER and CASHIER are codes of built-in roles. Choose another code.",
+      "protected": "This role can’t be changed or deleted.",
+      "inUse": "Active employees still have this role. Give them another role first.",
+      "deleteFailed": "Couldn’t delete. Check your connection and try again."
+    }
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "businessSettings": {
+    "page": {
+      "title": "Business Config",
+      "subtitle": "Your café’s name, money and tax rules, and receipt text. The same for every branch.",
+      "loadFailedTitle": "Couldn’t load the business config",
+      "loadFailedText": "Check your connection and try again.",
+      "firstTimeTitle": "Not set up yet",
+      "firstTimeText": "Fill in your café’s name, check the choices below, then save."
+    },
+    "sections": {
+      "cafe": {
+        "title": "Café",
+        "text": "What customers see."
+      },
+      "company": {
+        "title": "Company registration",
+        "text": "Only if your café is registered."
+      },
+      "money": {
+        "title": "Money and tax",
+        "text": "How prices and tax are worked out."
+      },
+      "receipt": {
+        "title": "Language and receipt",
+        "text": "The café’s language, and the text above and below each receipt."
+      }
+    },
+    "fields": {
+      "name": "Name (Khmer)",
+      "nameEn": "Name (English)",
+      "phone": "Phone",
+      "address": "Address",
+      "logoUrl": "Logo web address",
+      "legalName": "Registered company name",
+      "taxNumber": "Tax number",
+      "baseCurrency": "Main currency",
+      "khrRounding": "Round riel to",
+      "taxMode": "Tax in your prices",
+      "defaultTaxRate": "Tax rate",
+      "defaultLanguage": "Default language",
+      "receiptHeader": "Text at the top",
+      "receiptFooter": "Text at the bottom"
+    },
+    "form": {
+      "namePlaceholder": "e.g. ហាងកាហ្វេ",
+      "nameEnPlaceholder": "e.g. Coffee Hub",
+      "phonePlaceholder": "e.g. 012 345 678",
+      "addressPlaceholder": "e.g. Street 51, Phnom Penh",
+      "logoUrlPlaceholder": "https://…",
+      "logoUrlHelp": "A link to a picture that is already online.",
+      "receiptHeaderPlaceholder": "e.g. Welcome",
+      "receiptFooterPlaceholder": "e.g. Thank you, see you again",
+      "save": "Save",
+      "saveChanges": "Save changes",
+      "discard": "Discard changes",
+      "unsaved": "You have unsaved changes",
+      "saved": "Everything is saved",
+      "notSaved": "Not saved yet"
+    },
+    "currency": {
+      "USD": "US dollar (USD)",
+      "KHR": "Riel (KHR)"
+    },
+    "rounding": {
+      "exact": "1 riel (no rounding)",
+      "step": "{amount} riel"
+    },
+    "taxMode": {
+      "EXCLUSIVE": {
+        "label": "Tax is added on top",
+        "text": "The customer pays the price plus tax."
+      },
+      "INCLUSIVE": {
+        "label": "Tax is already in the price",
+        "text": "The customer pays the price you see."
+      }
+    },
+    "preview": {
+      "title": "Example receipt",
+      "note": "Example only. The printed receipt may look different.",
+      "nameMissing": "Your café’s name",
+      "taxNumber": "Tax number: {number}",
+      "item": "Coffee",
+      "tax": "Tax {rate}%",
+      "taxIncluded": "Tax {rate}% (in the price)",
+      "total": "Total",
+      "taxInvalid": "Enter a valid tax rate to see the total.",
+      "logoAlt": "Café logo",
+      "logoFailed": "The logo couldn’t be loaded. Check its web address."
+    },
+    "confirm": {
+      "title": "Save the business config?",
+      "text": "The new details apply to every branch right away.",
+      "button": "Yes, save"
+    },
+    "toast": {
+      "saved": "Business config saved"
+    },
+    "errors": {
+      "nameRequired": "Enter the café’s name.",
+      "phoneInvalid": "Use only digits, spaces, + and -.",
+      "logoUrlInvalid": "Start with http:// or https://, without spaces.",
+      "taxRateRequired": "Enter the tax rate. Use 0 for no tax.",
+      "taxRateInvalid": "Enter a number with at most 2 decimals, like 10 or 7.25.",
+      "taxRateRange": "The tax rate can’t be more than 100.",
+      "invalidField": "The server didn’t accept this value. Check it and try again.",
+      "checkFields": "Some fields need attention.",
+      "saveFailed": "Couldn’t save. Check your connection and try again."
+    }
+  }
+}

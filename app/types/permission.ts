@@ -35,8 +35,10 @@ export interface RolePermissionsResponse {
   roleCode: string
   /** true for ADMIN and OWNER: they always have everything, so their list is read-only. */
   allPermissions: boolean
-  /** Active permissions only, sorted. */
+  /** The permissions chosen for the role; active only, sorted. Send this list back when changing it. */
   permissionCodes: string[]
+  /** What the role can really do: the chosen permissions plus everything in them. Never send this list back. */
+  allowedCodes: string[]
 }
 
 /** Body of PUT /roles/{id}/permissions: the COMPLETE new list; a code left out is taken away. */

@@ -213,6 +213,10 @@
       "dark": "Dark",
       "system": "Same as device"
     },
+    "roles": {
+      "title": "Roles",
+      "description": "Create roles and choose what each one may do"
+    },
     "permissions": {
       "title": "Permissions",
       "description": "Create permissions and choose what each role may do"
@@ -224,6 +228,14 @@
     "userPermissions": {
       "title": "User permissions",
       "description": "Give one user extra permissions, on top of their role"
+    },
+    "business": {
+      "title": "Business Config",
+      "description": "Your café’s name, money, tax and receipt text"
+    },
+    "userAccounts": {
+      "title": "User accounts",
+      "description": "Create accounts so employees can sign in"
     }
   }
 }

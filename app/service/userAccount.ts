@@ -1,4 +1,9 @@
-import type { ResetPasswordRequest } from '~/types/userAccount'
+import type {
+  AccountStatusRequest,
+  CreateUserAccountRequest,
+  ResetPasswordRequest,
+  UserAccountResponse
+} from '~/types/userAccount'
 import type { UserAccountSummary } from '~/types/userPermission'
 
 /**
@@ -14,14 +19,33 @@ export function useUserAccountService() {
     return api<UserAccountSummary[]>('/user-accounts/options')
   }
 
+  /** One employee's login; 404 NOT_FOUND when they have none. GET /employees/{id}/user-account */
+  function getOne(employeeId: number) {
+    return api<UserAccountResponse>(`/employees/${employeeId}/user-account`)
+  }
+
+  /** Creates the employee's login; it can sign in right away. POST /employees/{id}/user-account (201) */
+  function create(employeeId: number, body: CreateUserAccountRequest) {
+    return api<UserAccountResponse>(`/employees/${employeeId}/user-account`, { method: 'POST', body })
+  }
+
   /** Sets a new password; also removes a lock. Answers data: null. POST /employees/{id}/user-account/reset-password */
   function resetPassword(employeeId: number, newPassword: string) {
     const body: ResetPasswordRequest = { newPassword }
     return api<null>(`/employees/${employeeId}/user-account/reset-password`, { method: 'POST', body })
   }
 
+  /** Switches the login off or back on; nothing is deleted. PATCH /employees/{id}/user-account/status */
+  function changeStatus(employeeId: number, enabled: boolean) {
+    const body: AccountStatusRequest = { enabled }
+    return api<UserAccountResponse>(`/employees/${employeeId}/user-account/status`, { method: 'PATCH', body })
+  }
+
   return {
     options,
-    resetPassword
+    getOne,
+    create,
+    resetPassword,
+    changeStatus
   }
 }

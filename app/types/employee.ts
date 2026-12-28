@@ -70,6 +70,8 @@ export interface EmployeeListQuery {
   roleId?: number
   branchId?: number
   active?: boolean
+  /** true = only people with a user account; false = only people without one. */
+  hasLogin?: boolean
 }
 
 /** The filters above the employee list (page state, turned into an EmployeeListQuery by EmployeeUtils). */

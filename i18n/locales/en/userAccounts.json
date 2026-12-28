@@ -1,0 +1,115 @@
+{
+  "userAccounts": {
+    "page": {
+      "title": "User accounts",
+      "subtitle": "Give employees an account so they can sign in to Coffee Hub.",
+      "search": "Search by employee name, code or phone",
+      "clearSearch": "Clear search",
+      "loadFailedTitle": "Couldn’t load the user accounts",
+      "loadFailedText": "Check your connection and try again.",
+      "emptyTitle": "No user accounts yet",
+      "emptyText": "Create an account for an employee, so they can sign in.",
+      "noMatchTitle": "No user accounts match",
+      "range": "{from}–{to} of {total}"
+    },
+    "actions": {
+      "create": "Create account",
+      "resetPassword": "Reset password",
+      "resetPasswordAria": "Reset the password of {name}",
+      "disable": "Turn off account",
+      "disableAria": "Turn off the account of {name}",
+      "enable": "Turn on account",
+      "enableAria": "Turn on the account of {name}"
+    },
+    "status": {
+      "active": "Active",
+      "locked": "Locked",
+      "disabled": "Turned off"
+    },
+    "details": {
+      "employeeCode": "Employee code",
+      "lastLogin": "Last sign-in",
+      "never": "Never",
+      "passwordChanged": "Password last set",
+      "created": "Account created",
+      "failedAttempts": "Wrong passwords in a row",
+      "lockedUntil": "Locked until",
+      "lockedHelp": "Reset the password to unlock it now."
+    },
+    "form": {
+      "createTitle": "Create account",
+      "createText": "The employee can sign in right away. Tell them the password in person.",
+      "resetTitle": "Reset password",
+      "resetText": "Set a new password for {name}. The old one stops working, and a locked account is unlocked.",
+      "employee": "Employee",
+      "employeePlaceholder": "Choose an employee",
+      "employeeSearch": "Search by name or code",
+      "employeeHelp": "Only active employees without an account.",
+      "noEmployeesTitle": "No employee needs an account",
+      "noEmployeesText": "Every active employee already has one. Add a new employee first.",
+      "openEmployees": "Go to Employees",
+      "noEmployeeMatch": "No employees match",
+      "employeesLoadFailed": "Couldn’t load the employees.",
+      "username": "Username",
+      "usernamePlaceholder": "e.g. dara2026",
+      "usernameHelp": "3–50 letters, digits or {'@'}. Saved in lower case. It can’t be changed later.",
+      "password": "Password",
+      "newPassword": "New password",
+      "passwordPlaceholder": "At least 8 characters",
+      "confirmPassword": "Confirm password",
+      "confirmPasswordPlaceholder": "Type the password again",
+      "cancel": "Cancel",
+      "create": "Create account",
+      "reset": "Reset password"
+    },
+    "confirm": {
+      "reset": {
+        "title": "Reset the password of {name}?",
+        "text": "The old password stops working right away.",
+        "button": "Yes, reset"
+      },
+      "disable": {
+        "title": "Turn off the account of {name}?",
+        "text": "They can no longer sign in. Nothing is deleted, and you can turn it back on.",
+        "button": "Yes, turn off"
+      },
+      "disableOwn": {
+        "title": "Turn off your own account?",
+        "text": "You are signed in with this account. After you sign out, you can’t sign in again until someone else turns it back on.",
+        "button": "Yes, turn off mine"
+      },
+      "enable": {
+        "title": "Turn on the account of {name}?",
+        "text": "They can sign in again with their current password.",
+        "button": "Yes, turn on"
+      }
+    },
+    "toast": {
+      "created": "Account for {name} created",
+      "createdText": "They sign in with the username {username}.",
+      "reset": "Password of {name} reset",
+      "disabled": "Account of {name} turned off",
+      "enabled": "Account of {name} turned on"
+    },
+    "errors": {
+      "employeeRequired": "Choose an employee.",
+      "usernameRequired": "Enter a username.",
+      "usernameInvalid": "Use 3–50 letters, digits or {'@'}, without spaces or dots.",
+      "usernameTaken": "Another account already has this username.",
+      "passwordRequired": "Enter a password.",
+      "passwordTooShort": "Use at least 8 characters.",
+      "passwordTooLong": "Use at most 128 characters.",
+      "passwordTooManyBytes": "This password is too long. Use fewer Khmer letters or symbols.",
+      "passwordSameAsUsername": "The password can’t be the same as the username.",
+      "confirmRequired": "Type the password again.",
+      "mismatch": "The passwords don’t match.",
+      "invalidField": "The server didn’t accept this value. Check it and try again.",
+      "checkFields": "Some fields need attention.",
+      "accountExists": "This employee already has an account.",
+      "employeeInactive": "This employee is turned off, so they can’t get an account.",
+      "notFound": "This employee or account no longer exists.",
+      "saveFailed": "Couldn’t save. Check your connection and try again.",
+      "statusFailed": "Couldn’t change the account. Check your connection and try again."
+    }
+  }
+}
