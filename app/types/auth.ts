@@ -1,4 +1,5 @@
 import type { BranchSummary } from './branch'
+import type { ImageSummary } from './file'
 
 /** Auth types, mirroring docs/features/04-organisation/api-contract.md (SessionResponse and friends). */
 
@@ -27,6 +28,8 @@ export interface EmployeeSummary {
   username: string
   /** null = no role yet. */
   role: RoleSummary | null
+  /** Uploaded images, in order; `[]` when there are none. The first one is the profile photo. */
+  images: ImageSummary[]
 }
 
 /** One company per installation, so there is no id. */

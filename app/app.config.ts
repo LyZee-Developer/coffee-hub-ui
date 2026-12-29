@@ -160,7 +160,7 @@ export default defineAppConfig({
       slots: {
         overlay: 'bg-neutral-950/40 dark:bg-neutral-950/60',
         content: 'divide-y-0 motion-reduce:data-[state=closed]:animate-none motion-reduce:data-[state=open]:animate-none',
-        header: 'min-h-0 items-start px-6 pt-6 pe-14 pb-0 sm:px-6 sm:pe-14',
+        header: 'min-h-0 shrink-0 items-start px-6 pt-6 pe-14 pb-0 sm:px-6 sm:pe-14',
         title: 'text-lg font-medium text-pretty',
         description: 'mt-1 text-sm text-muted',
         body: 'px-6 py-5 sm:px-6 sm:py-5',

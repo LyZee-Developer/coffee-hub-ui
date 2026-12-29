@@ -1,9 +1,3 @@
-<!--
-  The multicolour Google "G" (brand asset). Its fill colours are Google's own and are the one
-  allowed exception to the "no hardcoded colours" rule. Decorative: the button text names the action.
-  TODO(frontend-developer): before release, check this mark and the button styling against
-  Google's current sign-in branding guidelines (ui-spec Q2).
--->
 <template>
   <svg
     viewBox="0 0 48 48"

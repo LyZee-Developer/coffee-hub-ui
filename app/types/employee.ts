@@ -1,5 +1,6 @@
 import type { RoleSummary } from './auth'
 import type { BranchSummary } from './branch'
+import type { ImageSummary } from './file'
 
 /**
  * Employee types, mirroring docs/features/04-organisation/api-contract-management.md, Phase 4 (APPROVED 2026-12-23).
@@ -31,6 +32,8 @@ export interface EmployeeResponse {
   hasLogin: boolean
   /** The login name; null when `hasLogin` is false. */
   username: string | null
+  /** Uploaded images, in order; `[]` when there are none. The first one is the photo to show. */
+  images: ImageSummary[]
   active: boolean
   createdAt: string
   createdBy: string | null

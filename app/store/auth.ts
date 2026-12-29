@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import type { LoginRequest, SessionResponse } from '~/types/auth'
 import { useAuthService } from '~/service/auth'
+import { useEmployeeService } from '~/service/employee'
 import { useUserAccountService } from '~/service/userAccount'
 import type { StorageArea } from '~/utils/StorageUtils'
 
@@ -13,15 +14,27 @@ import type { StorageArea } from '~/utils/StorageUtils'
 const SAVED_SESSION_KEY = 'session'
 const SAVED_SESSION_AREA: StorageArea = 'session'
 
+/** idle = not asked yet for this person. */
+export type PermissionsStatus = 'idle' | 'loading' | 'ready' | 'error'
+
 export const useAuthStore = defineStore('auth', () => {
   const state = reactive({
     session: null as SessionResponse | null,
     loaded: false,
-    loadFailed: false
+    loadFailed: false,
+    /** The permission codes of the signed-in person. Empty until loaded, so a locked module never opens by mistake. */
+    permissions: [] as string[],
+    permissionsStatus: 'idle' as PermissionsStatus
   })
 
   const isSignedIn = computed(() => state.session !== null)
   const currentBranch = computed(() => state.session?.currentBranch ?? null)
+  /** The signed-in person's photo for the top bar and the side menu; undefined = none, so their first letters show. */
+  const photoUrl = computed(() => {
+    // `?? []`: a sign-in saved in this tab before the server sent images has no list.
+    const images = state.session?.employee.images ?? []
+    return employeePhotoUrl({ images })
+  })
 
   function clear() {
     setSession(null)
@@ -42,7 +55,40 @@ export const useAuthStore = defineStore('auth', () => {
     setSession(response)
     state.loaded = true
     state.loadFailed = false
+    await loadPermissions()
     return response
+  }
+
+  /**
+   * Asks the server what the signed-in person may do (user-account-api-requests.md, section 9). Runs after sign-in and
+   * after a page refresh. A failure doesn't stop the sign-in: the modules stay locked and the layout offers "Try again".
+   */
+  async function loadPermissions() {
+    const employeeId = signedInEmployee().id
+    state.permissionsStatus = 'loading'
+    try {
+      state.permissions = await useUserAccountService().getPermissions(employeeId)
+      state.permissionsStatus = 'ready'
+    } catch {
+      state.permissions = []
+      state.permissionsStatus = 'error'
+    }
+  }
+
+  /**
+   * Gets the signed-in person's images again after their photo was changed on the Employees page.
+   * After sign-in this isn't needed: the sign-in answer has them.
+   */
+  async function reloadPhoto() {
+    const employeeId = signedInEmployee().id
+    try {
+      const { images } = await useEmployeeService().get(employeeId)
+      // Someone else may have signed in while this request was running.
+      if (state.session?.employee.id !== employeeId) return
+      setSession({ ...state.session, employee: { ...state.session.employee, images } })
+    } catch {
+      // Only decoration: the new photo shows after the next sign-in, so no message is needed.
+    }
   }
 
   /**
@@ -87,6 +133,11 @@ export const useAuthStore = defineStore('auth', () => {
 
   /** The one place that changes the session, so the saved copy always matches what is on screen. */
   function setSession(session: SessionResponse | null) {
+    // Another person (or nobody): the old permissions must not stay.
+    if (session?.employee.id !== state.session?.employee.id) {
+      state.permissions = []
+      state.permissionsStatus = 'idle'
+    }
     state.session = session
     if (session) {
       writeStorage(SAVED_SESSION_KEY, session, SAVED_SESSION_AREA)
@@ -95,5 +146,5 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  return { ...toRefs(state), isSignedIn, currentBranch, clear, restoreSession, login, changeOwnPassword, resetOwnPassword, selectBranch, logout }
+  return { ...toRefs(state), isSignedIn, currentBranch, photoUrl, clear, restoreSession, login, loadPermissions, reloadPhoto, changeOwnPassword, resetOwnPassword, selectBranch, logout }
 })

@@ -1,8 +1,19 @@
-import type { EmployeeListFilters, EmployeeListQuery } from '~/types/employee'
+import { apiFileUrl } from './UrlUtils'
+import type { EmployeeListFilters, EmployeeListQuery, EmployeeResponse } from '~/types/employee'
 
 /**
  * Helpers for the Employee screens (Organisation management contract, Phase 4). Pure functions only.
  */
+
+/**
+ * Address of the employee's photo (their first image), or undefined when they have none: the avatar then shows
+ * their first letters.
+ * @example employeePhotoUrl(employee) // '/api/files/7/content'
+ */
+export function employeePhotoUrl(employee: Pick<EmployeeResponse, 'images'>): string | undefined {
+  const photo = employee.images[0]
+  return photo ? apiFileUrl(photo.url) : undefined
+}
 
 /** The filters when the page opens: everyone, no search. */
 export function emptyEmployeeFilters(): EmployeeListFilters {

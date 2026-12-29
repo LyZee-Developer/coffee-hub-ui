@@ -12,11 +12,23 @@
         <div aria-live="polite">
           <UAlert v-if="auth.loadFailed" role="alert" color="error" variant="subtle" icon="i-lucide-circle-alert"
             :title="t('common.accountLoadFailed')" :actions="loadErrorActions" orientation="horizontal" />
+          <UAlert
+            v-else-if="auth.permissionsStatus === 'error'"
+            role="alert"
+            color="error"
+            variant="subtle"
+            icon="i-lucide-circle-alert"
+            :title="t('common.permissionsLoadFailed')"
+            :actions="permissionsErrorActions"
+            orientation="horizontal"
+          />
         </div>
 
         <slot />
       </template>
     </UDashboardPanel>
+
+    <AppLockedNotice />
   </UDashboardGroup>
 </template>
 
@@ -38,6 +50,10 @@ const signingOut = ref(false)
 const loadErrorActions = computed<ButtonProps[]>(() => [
   { label: t('common.tryAgain'), color: 'neutral', variant: 'soft', icon: 'i-lucide-rotate-cw', onClick: onRetry },
   { label: t('common.signOut'), color: 'neutral', variant: 'ghost', icon: 'i-lucide-log-out', loading: signingOut.value, onClick: onSignOut }
+])
+
+const permissionsErrorActions = computed<ButtonProps[]>(() => [
+  { label: t('common.tryAgain'), color: 'neutral', variant: 'soft', icon: 'i-lucide-rotate-cw', onClick: () => auth.loadPermissions() }
 ])
 
 // Functions

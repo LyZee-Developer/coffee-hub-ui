@@ -1,113 +1,48 @@
-<!--
-  The users with extra permissions, with search, create, edit and remove. A row opens to show what the user may do.
-  Giving permissions to a new user saves at once; changing or removing asks first with ConfirmModal
-  (owner's choice 2026-12-21).
-  Data path: this component -> store/userPermission -> service/userPermission -> API.
--->
+
 <template>
   <div class="flex flex-col gap-4">
     <div class="flex flex-col gap-2 sm:flex-row">
-      <UInput
-        v-model="searchText"
-        icon="i-lucide-search"
-        :placeholder="t('userPermissions.page.search')"
-        :aria-label="t('userPermissions.page.search')"
-        class="w-full sm:flex-1"
-      />
-      <UButton
-        type="button"
-        color="primary"
-        icon="i-lucide-user-plus"
-        :label="t('userPermissions.actions.add')"
-        :disabled="store.users === null"
-        class="justify-center"
-        @click="openForm(null)"
-      />
+      <UInput v-model="searchText" icon="i-lucide-search" :placeholder="t('userPermissions.page.search')"
+        :aria-label="t('userPermissions.page.search')" class="w-full sm:flex-1" />
+      <UButton type="button" color="primary" icon="i-lucide-user-plus" :label="t('userPermissions.actions.add')"
+        :disabled="store.users === null" class="justify-center" @click="openForm(null)" />
     </div>
 
-    <UEmpty
-      v-if="store.loadStatus === 'error'"
-      icon="i-lucide-circle-alert"
-      :title="t('userPermissions.page.loadFailedTitle')"
-      :description="t('permissions.page.loadFailedText')"
+    <UEmpty v-if="store.loadStatus === 'error'" icon="i-lucide-circle-alert"
+      :title="t('userPermissions.page.loadFailedTitle')" :description="t('permissions.page.loadFailedText')"
       :actions="[{ label: t('common.tryAgain'), color: 'neutral', variant: 'soft', icon: 'i-lucide-rotate-cw', onClick: () => store.load() }]"
-      variant="naked"
-      class="rounded-xl bg-default py-16 ring ring-default"
-    />
+      variant="naked" class="rounded-xl bg-default py-16 ring ring-default" />
 
-    <div
-      v-else-if="store.users === null"
-      class="flex flex-col gap-2 rounded-xl bg-default p-4 ring ring-default"
-    >
-      <USkeleton
-        v-for="row in SKELETON_ROWS"
-        :key="row"
-        class="h-12 w-full"
-      />
+    <div v-else-if="store.users === null" class="flex flex-col gap-2 rounded-xl bg-default p-4 ring ring-default">
+      <USkeleton v-for="row in SKELETON_ROWS" :key="row" class="h-12 w-full" />
     </div>
 
-    <UEmpty
-      v-else-if="store.users.length === 0"
-      icon="i-lucide-user-cog"
-      :title="t('userPermissions.page.emptyTitle')"
+    <UEmpty v-else-if="store.users.length === 0" icon="i-lucide-user-cog" :title="t('userPermissions.page.emptyTitle')"
       :description="t('userPermissions.page.emptyText')"
       :actions="[{ label: t('userPermissions.actions.add'), color: 'primary', icon: 'i-lucide-user-plus', onClick: () => openForm(null) }]"
-      variant="naked"
-      class="rounded-xl bg-default py-16 ring ring-default"
-    />
+      variant="naked" class="rounded-xl bg-default py-16 ring ring-default" />
 
-    <UEmpty
-      v-else-if="shownUsers.length === 0"
-      icon="i-lucide-search-x"
-      :title="t('userPermissions.page.noMatchTitle')"
+    <UEmpty v-else-if="shownUsers.length === 0" icon="i-lucide-search-x" :title="t('userPermissions.page.noMatchTitle')"
       :actions="[{ label: t('userPermissions.page.clearSearch'), color: 'neutral', variant: 'soft', onClick: clearSearch }]"
-      variant="naked"
-      class="rounded-xl bg-default py-16 ring ring-default"
-    />
+      variant="naked" class="rounded-xl bg-default py-16 ring ring-default" />
 
-    <ul
-      v-else
-      class="flex flex-col gap-3"
-    >
-      <li
-        v-for="user in shownUsers"
-        :key="user.userAccountId"
-        class="rounded-xl bg-default ring ring-default"
-      >
-        <UserPermissionRow
-          :user="user"
-          :role-name="userRoleLabel(user.roleCode, roleNames, t('employees.noRole'))"
-          :permissions="store.permissions"
-          @edit="openForm(user)"
-          @remove="openConfirm('remove', user, [])"
-        />
+    <ul v-else class="flex flex-col gap-3">
+      <li v-for="user in shownUsers" :key="user.userAccountId" class="rounded-xl bg-default ring ring-default">
+        <UserPermissionRow :user="user" :role-name="userRoleLabel(user.roleCode, roleNames, t('employees.noRole'))"
+          :permissions="store.permissions" @edit="openForm(user)" @remove="openConfirm('remove', user, [])" />
       </li>
     </ul>
 
-    <UserPermissionFormModal
-      v-model:open="formOpen"
-      :is-editing="editingUser !== null"
-      :user="editingUser ?? store.pickedUser"
-      :user-status="store.pickedUserStatus"
-      :accounts="store.accountsToAdd"
-      :permissions="store.permissions"
-      :role-names="roleNames"
-      :saving="formSaving"
-      :banner="formBanner"
-      @pick-user="store.pickUser"
-      @submit="onFormSubmit"
-    />
+    <UserPermissionFormModal v-model:open="formOpen" :is-editing="editingUser !== null"
+      :user="editingUser ?? store.pickedUser" :user-status="store.pickedUserStatus" :accounts="store.accountsToAdd"
+      :permissions="store.permissions" :role-names="roleNames" :saving="formSaving" :banner="formBanner"
+      @pick-user="store.pickUser" @submit="onFormSubmit" />
 
-    <ConfirmModal
-      v-model:open="confirmOpen"
-      :status="confirmAction === 'remove' ? 'error' : 'info'"
+    <ConfirmModal v-model:open="confirmOpen" :status="confirmAction === 'remove' ? 'error' : 'info'"
       :title="t(`userPermissions.confirm.${confirmAction}.title`, { name: confirmName })"
       :description="t(`userPermissions.confirm.${confirmAction}.text`)"
-      :confirm-label="t(`userPermissions.confirm.${confirmAction}.button`)"
-      :loading="confirmLoading"
-      :error="confirmError"
-      @confirm="onConfirm"
-    />
+      :confirm-label="t(`userPermissions.confirm.${confirmAction}.button`)" :loading="confirmLoading"
+      :error="confirmError" @confirm="onConfirm" />
   </div>
 </template>
 

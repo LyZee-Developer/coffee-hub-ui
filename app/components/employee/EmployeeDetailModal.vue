@@ -21,8 +21,9 @@
       >
         <!-- Profile header -->
         <header class="relative flex items-start gap-4 border-b border-default bg-elevated/50 px-5 py-5 sm:px-6">
-          <UAvatar
-            :alt="employee.fullNameEn ?? employee.fullName"
+          <PhotoAvatar
+            :src="employeePhotoUrl(employee)"
+            :name="employee.fullNameEn ?? employee.fullName"
             size="3xl"
             class="shrink-0 ring-4 ring-default"
           />
@@ -168,6 +169,7 @@
 
 <script setup lang="ts">
 // Imports
+import PhotoAvatar from '~/components/common/PhotoAvatar.vue'
 import EmployeeBranchList from '~/components/employee/EmployeeBranchList.vue'
 import type { EmployeeResponse } from '~/types/employee'
 

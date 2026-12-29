@@ -231,6 +231,7 @@ import { EMPLOYEE_SEARCH_DELAY_MS } from '~/constant/EmployeeConstant'
 import type { EmployeeViewMode } from '~/constant/EmployeeConstant'
 import { useEmployeeStore } from '~/store/employee'
 import type { EmployeeListFilters, EmployeeRequest, EmployeeResponse } from '~/types/employee'
+import type { PhotoChange } from '~/types/file'
 import type { PageResponse } from '~/types/page'
 
 // Constants
@@ -246,6 +247,8 @@ useHead({ title: () => t('pageTitle', { page: t('employees.page.title') }) })
 const SKELETON_ROWS = 6
 // Design system 8.12: success toasts show for 4s.
 const SUCCESS_TOAST_MS = 4000
+// Longer than a success: it says what to do next.
+const PHOTO_FAILED_TOAST_MS = 8000
 
 /** Timer of the search delay (EMPLOYEE_SEARCH_DELAY_MS). Not reactive: nothing on screen depends on it. */
 let filterTimer: ReturnType<typeof setTimeout> | undefined
@@ -282,6 +285,7 @@ const confirmAction = ref<ConfirmAction>('delete')
 const confirmEmployee = ref<EmployeeResponse | null>(null)
 /** The edited values waiting for "Save changes?" to be confirmed. */
 const pendingValues = ref<EmployeeRequest | null>(null)
+const pendingPhoto = ref<PhotoChange>()
 const confirmLoading = ref(false)
 const confirmError = ref<string | null>(null)
 
@@ -341,12 +345,13 @@ function onEdit(employee: EmployeeResponse) {
 }
 
 /** Create saves at once; an edit asks "Save changes?" first. */
-async function onFormSubmit(values: EmployeeRequest) {
+async function onFormSubmit(values: EmployeeRequest, photo: PhotoChange) {
   if (formMode.value === 'create') {
-    await saveForm(values)
+    await saveForm(values, photo)
     return
   }
   pendingValues.value = values
+  pendingPhoto.value = photo
   openConfirm('save', editingEmployee.value)
 }
 
@@ -380,7 +385,7 @@ async function confirmSave() {
   const values = pendingValues.value
   if (!values) return
   confirmLoading.value = true
-  const saved = await saveForm(values)
+  const saved = await saveForm(values, pendingPhoto.value)
   confirmLoading.value = false
   confirmOpen.value = false
   if (saved) pendingValues.value = null
@@ -404,16 +409,18 @@ async function confirmStatusChange(active: boolean) {
 }
 
 /** Creates or updates the employee. Returns true when saved; on failure the form shows what went wrong. */
-async function saveForm(values: EmployeeRequest): Promise<boolean> {
+async function saveForm(values: EmployeeRequest, photo: PhotoChange): Promise<boolean> {
   formSaving.value = true
   formBanner.value = null
   formFieldErrors.value = []
   try {
     if (formMode.value === 'create') {
       const created = await employeeStore.create(values)
+      await savePhoto(created, photo)
       showSuccess(t('employees.toast.created', { code: created.employeeCode }))
     } else if (editingEmployee.value) {
-      await employeeStore.update(editingEmployee.value.id, values)
+      const updated = await employeeStore.update(editingEmployee.value.id, values)
+      await savePhoto(updated, photo)
       showSuccess(t('employees.toast.updated'))
     }
     formOpen.value = false
@@ -425,6 +432,25 @@ async function saveForm(values: EmployeeRequest): Promise<boolean> {
     return false
   } finally {
     formSaving.value = false
+  }
+}
+
+/**
+ * Saves the photo of an employee who is saved already. A failure must not keep the form open: saving again would
+ * add the same person twice. So it only tells the person to try the photo again.
+ */
+async function savePhoto(employee: EmployeeResponse, photo: PhotoChange) {
+  if (photo === undefined) return
+  try {
+    await employeeStore.changePhoto(employee, photo)
+  } catch {
+    toast.add({
+      title: t('employees.toast.photoFailed'),
+      description: t('employees.toast.photoFailedHelp', { name: nameOf(employee) }),
+      color: 'error',
+      icon: 'i-lucide-circle-alert',
+      duration: PHOTO_FAILED_TOAST_MS
+    })
   }
 }
 

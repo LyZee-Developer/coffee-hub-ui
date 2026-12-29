@@ -36,7 +36,7 @@
       <ul class="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <li v-for="(card, index) in cards" :key="card.to" class="motion-safe:animate-fade-in-up"
           :class="CARD_DELAY_CLASSES[index]">
-          <AppLinkCard :to="card.to" :icon="card.icon" :label="card.label" :description="card.description" />
+          <AppLinkCard :to="card.to" :icon="card.icon" :label="card.label" :description="card.description" :locked="card.locked" />
         </li>
       </ul>
     </section>
@@ -98,7 +98,8 @@ const cards = computed(() => featureLinks(auth.session?.employee.role?.code).map
   to: link.to,
   icon: link.icon,
   label: t(link.labelKey),
-  description: t(link.descriptionKey)
+  description: t(link.descriptionKey),
+  locked: isLinkLocked(link, auth.permissions)
 })))
 
 function translatedList(key: string): string[] {

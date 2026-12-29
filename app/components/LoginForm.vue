@@ -203,10 +203,7 @@ import type { FormError, FormErrorEvent, FormInputEvents, FormSubmitEvent } from
 
 export type LoginFormStatus = 'idle' | 'submitting' | 'google-submitting'
 
-/**
- * Banner keys (ui-spec B2.1). `google-not-linked` is not reachable in part B; kept for part C.
- * `google-soon` and `session-ended` are info notices; the rest are errors.
- */
+
 export type LoginFormBanner
   = | 'wrong-credentials'
     | 'account-locked'
@@ -226,7 +223,6 @@ export interface LoginFormFieldErrors {
   password?: string
 }
 
-/** Translation keys of the field errors (texts in i18n/locales/<code>/auth.json). */
 export const loginFormMessages = {
   usernameRequired: 'login.errors.usernameRequired',
   usernameInvalid: 'login.errors.usernameInvalid',
@@ -239,7 +235,6 @@ export const loginFormMessages = {
 interface BannerConfig {
   color: 'error' | 'info'
   icon: string
-  /** Translation key; bannerView turns it into text. */
   message: string
 }
 
@@ -314,7 +309,6 @@ const BANNERS: Record<LoginFormBanner, BannerConfig> = {
   }
 }
 
-// What happens to the fields after a failed attempt (ui-spec B2.2). Banners not listed change nothing.
 const FAILURE_RULES: Partial<Record<LoginFormBanner, FailureRule>> = {
   'wrong-credentials': { clearPassword: true, focus: 'password' },
   'account-locked': { clearPassword: true, focus: 'submit' },
@@ -322,8 +316,6 @@ const FAILURE_RULES: Partial<Record<LoginFormBanner, FailureRule>> = {
   'server-error': { clearPassword: false, focus: 'submit' }
 }
 
-// Sign-in checks only the length, not which characters are used (owner's choice 2026-12-21), so every
-// existing account can sign in (e.g. 'admin@9900'). A wrong username gets the server's INVALID_CREDENTIALS.
 const USERNAME_MIN_LENGTH = 3
 const USERNAME_MAX_LENGTH = 50
 
@@ -331,8 +323,6 @@ const form = useTemplateRef('form')
 const root = useTemplateRef('root')
 const heading = useTemplateRef('heading')
 
-// Hooks
-// Dev preview of the error states without a submit (ui-spec 3.5).
 onMounted(() => {
   const preset = (Object.keys(props.initialErrors) as (keyof LoginFormFieldErrors)[])
     .filter(name => props.initialErrors[name])
@@ -351,8 +341,6 @@ const state = reactive<LoginFormValues>({
 })
 const showPassword = ref(props.initialShowPassword)
 
-// Errors appear on submit only. After the first failed submit, fields re-validate as the user
-// types, so a message clears as soon as it is fixed (ui-spec 4.2, "Validation timing").
 const attempted = ref(false)
 
 // Computed
@@ -373,9 +361,6 @@ const liveStatus = computed(() => {
   return ''
 })
 
-// Watchers
-// Disabling the pressed button during loading drops keyboard focus to <body>.
-// Move it to the heading instead so keyboard and screen-reader users keep their place (ui-spec 9).
 watch(busy, async (isBusy) => {
   if (!isBusy) return
   const active = document.activeElement
@@ -388,12 +373,10 @@ watch(busy, async (isBusy) => {
   }
 })
 
-// Typing in either field clears the "Google sign-in is coming soon" notice (ui-spec B2.3).
 watch(() => [state.username, state.password], () => {
   if (props.banner === 'google-soon') emit('update:banner', null)
 })
 
-// Functions
 function onSubmit(event: FormSubmitEvent<LoginFormValues>) {
   attempted.value = false
   emit('submit', { username: event.data.username.trim(), password: event.data.password })
@@ -401,12 +384,10 @@ function onSubmit(event: FormSubmitEvent<LoginFormValues>) {
 
 async function onError(event: FormErrorEvent) {
   attempted.value = true
-  // Errors from `validate` carry the field name but not always the input id, so look up by name.
   const first = event.errors[0]
   const target = first?.id
     ? document.getElementById(first.id)
     : root.value?.querySelector<HTMLInputElement>(`input[name="${first?.name}"]`)
-  // UForm keeps its inputs disabled until the submit handler finishes; focus once they're enabled again.
   await nextTick()
   target?.focus()
 }
@@ -428,11 +409,6 @@ function validate(values: Partial<LoginFormValues>): FormError[] {
   return errors
 }
 
-/**
- * Exposed. Call after a failed sign-in, once `status` is back to 'idle' and `banner` is set.
- * Clears the password and moves focus per ui-spec B2.2. No "required" error appears for the
- * cleared field; validation runs again on the next submit.
- */
 async function resetAfterFailure(reason: LoginFormBanner) {
   const rule = FAILURE_RULES[reason]
   if (!rule) return
@@ -442,7 +418,6 @@ async function resetAfterFailure(reason: LoginFormBanner) {
     form.value?.clear('password')
   }
 
-  // Wait until the inputs are enabled again before moving focus.
   await nextTick()
   const target = rule.focus === 'password'
     ? root.value?.querySelector<HTMLInputElement>('input[name="password"]')
@@ -450,7 +425,6 @@ async function resetAfterFailure(reason: LoginFormBanner) {
   target?.focus()
 }
 
-/** Lock end as local HH:mm (24h until design-system Q7 decides), with a short date if it isn't today. */
 function formatLockEnd(iso: string | null): string | null {
   if (!iso) return null
   const end = new Date(iso)

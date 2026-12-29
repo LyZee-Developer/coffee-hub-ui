@@ -13,8 +13,9 @@
       ]"
     >
       <div class="flex items-start gap-3">
-        <UAvatar
-          :alt="employee.fullNameEn ?? employee.fullName"
+        <PhotoAvatar
+          :src="employeePhotoUrl(employee)"
+          :name="employee.fullNameEn ?? employee.fullName"
           size="lg"
           class="shrink-0"
         />
@@ -101,6 +102,7 @@
 
 <script setup lang="ts">
 // Imports
+import PhotoAvatar from '~/components/common/PhotoAvatar.vue'
 import EmployeeBranchList from '~/components/employee/EmployeeBranchList.vue'
 import EmployeeRowActions from '~/components/employee/EmployeeRowActions.vue'
 import type { EmployeeResponse } from '~/types/employee'

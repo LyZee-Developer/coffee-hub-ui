@@ -1,5 +1,13 @@
 <template>
-  <UDashboardNavbar :ui="{ root: 'bg-default' }">
+  <!-- left and right take the same width, so the search stays in the middle -->
+  <UDashboardNavbar
+    :ui="{
+      root: 'bg-default',
+      left: 'flex-1',
+      center: 'hidden w-full max-w-xs md:flex lg:max-w-md',
+      right: 'flex-1 justify-end'
+    }"
+  >
     <template #left>
       <UButton
         v-if="canSwitchBranch"
@@ -23,7 +31,20 @@
       </span>
     </template>
 
+    <AppFeatureSearch />
+
     <template #right>
+      <!-- On a small screen the bar has no room for the box, so an icon opens it in a popup -->
+      <UButton
+        type="button"
+        color="neutral"
+        variant="ghost"
+        icon="i-lucide-search"
+        :aria-label="t('header.searchPlaceholder')"
+        class="md:hidden"
+        @click="searchOpen = true"
+      />
+
       <AppLanguageSwitch />
 
       <UColorModeButton />
@@ -40,11 +61,27 @@
           :aria-label="t('header.openProfileMenu')"
         >
           <UAvatar
+            :src="auth.photoUrl"
             :alt="employeeName"
             size="sm"
           />
         </UButton>
       </UDropdownMenu>
+
+      <!-- At the top of the phone (other popups sit at the bottom), so the keyboard doesn't cover the results -->
+      <UModal
+        v-model:open="searchOpen"
+        :title="t('header.searchTitle')"
+        :description="t('header.searchHelp')"
+        :ui="{ content: 'max-sm:top-0 max-sm:bottom-auto max-sm:rounded-t-none max-sm:rounded-b-xl' }"
+      >
+        <template #body>
+          <AppFeatureSearch
+            autofocus
+            @opened="searchOpen = false"
+          />
+        </template>
+      </UModal>
     </template>
   </UDashboardNavbar>
 </template>
@@ -60,6 +97,7 @@ const auth = useAuthStore()
 
 // Refs
 const signingOut = ref(false)
+const searchOpen = ref(false)
 
 // Computed
 const branchName = computed(() => {

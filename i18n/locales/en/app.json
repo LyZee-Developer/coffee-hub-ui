@@ -6,7 +6,9 @@
     "signedInAs": "Signed in as {username}",
     "tryAgain": "Try again",
     "backToHome": "Back to home",
-    "accountLoadFailed": "We couldn't load your account. Check your connection and try again."
+    "accountLoadFailed": "We couldn't load your account. Check your connection and try again.",
+    "permissionsLoadFailed": "We couldn't check what you may open, so some pages are locked. Check your connection and try again.",
+    "noPermission": "You don't have permission"
   },
   "confirm": {
     "close": "Close",
@@ -28,13 +30,18 @@
     "menu": "Menu",
     "inventory": "Inventory",
     "reports": "Reports",
-    "settings": "Settings"
+    "settings": "Settings",
+    "lockedItem": "{page} (locked: no permission)"
   },
   "header": {
     "chooseBranch": "Choose branch",
     "currentBranchSwitch": "Current branch: {name}. Switch branch",
     "switchBranch": "Switch branch",
-    "openProfileMenu": "Open profile menu"
+    "openProfileMenu": "Open profile menu",
+    "searchPlaceholder": "Search features",
+    "searchEmpty": "No feature matches \"{text}\"",
+    "searchTitle": "Search features",
+    "searchHelp": "Type the name of a page, then choose it."
   },
   "comingSoon": {
     "title": "{page} is coming soon",
@@ -236,6 +243,35 @@
     "userAccounts": {
       "title": "User accounts",
       "description": "Create accounts so employees can sign in"
+    }
+  },
+  "noAccess": {
+    "title": "You can't open this page",
+    "description": "Your account has no permission for it. Ask the owner to give it to you, then refresh the page."
+  },
+  "lockedNotice": {
+    "title": "You can't access {feature}",
+    "text": "Your account doesn't have permission for this feature. If you need it, ask the owner to give you access.",
+    "ok": "OK"
+  },
+  "photo": {
+    "label": "Photo",
+    "drop": "Drop a photo here, or click to choose",
+    "rules": "JPG, PNG or WEBP, up to {size} MB",
+    "remove": "Remove",
+    "previewAria": "Show the photo of {name}",
+    "crop": {
+      "title": "Crop photo",
+      "help": "Drag the photo to move it, then zoom until the face fills the circle.",
+      "moveAria": "Photo. Drag it, or use the arrow keys to move it.",
+      "zoom": "Zoom",
+      "cancel": "Cancel",
+      "use": "Use photo"
+    },
+    "errors": {
+      "type": "Choose a JPG, PNG or WEBP image.",
+      "tooLarge": "The image is too large. Use at most {size} MB.",
+      "unreadable": "This image can't be opened. Try another one."
     }
   }
 }

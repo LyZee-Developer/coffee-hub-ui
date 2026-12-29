@@ -1,4 +1,6 @@
 import { toNumber } from './NumberUtils'
+import { API_BASE } from '~/constant/ApiConstant'
+
 /**
  * URL and query helpers. Pure functions, safe anywhere (they never read `window.location`).
  * For API calls pass `query` to `useApi()`; these are for page links, redirects and reading `route.query`.
@@ -61,6 +63,14 @@ export function joinUrl(...parts: string[]): string {
       return index === 0 ? withoutTrailing : withoutTrailing.replace(/^\/+/, '')
     })
     .join('/')
+}
+
+/**
+ * Where the browser finds an uploaded file. The API gives the address without its base.
+ * @example apiFileUrl('/files/7/content') // '/api/files/7/content'
+ */
+export function apiFileUrl(url: string): string {
+  return joinUrl(API_BASE, url)
 }
 
 /**

@@ -15,7 +15,7 @@
 
     <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <li v-for="card in cards" :key="card.to">
-        <AppLinkCard :to="card.to" :icon="card.icon" :label="card.label" :description="card.description" />
+        <AppLinkCard :to="card.to" :icon="card.icon" :label="card.label" :description="card.description" :locked="card.locked" />
       </li>
     </ul>
   </main>
@@ -36,6 +36,7 @@ const cards = computed(() => reportSections(auth.session?.employee.role?.code).m
   to: section.to,
   icon: section.icon,
   label: t(section.labelKey),
-  description: t(section.descriptionKey)
+  description: t(section.descriptionKey),
+  locked: isLinkLocked(section, auth.permissions)
 })))
 </script>

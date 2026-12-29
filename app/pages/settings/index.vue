@@ -19,6 +19,7 @@
           :icon="card.icon"
           :label="card.label"
           :description="card.description"
+          :locked="card.locked"
         />
       </li>
     </ul>
@@ -28,9 +29,11 @@
 <script setup lang="ts">
 // Imports
 import { SETTINGS_SECTIONS } from '~/constant/NavigationConstant'
+import { useAuthStore } from '~/store/auth'
 
 // Constants
 const { t } = useI18n()
+const auth = useAuthStore()
 
 useHead({ title: () => t('pageTitle', { page: t('nav.settings') }) })
 
@@ -39,6 +42,7 @@ const cards = computed(() => SETTINGS_SECTIONS.map(section => ({
   to: section.to,
   icon: section.icon,
   label: t(section.labelKey),
-  description: t(section.descriptionKey)
+  description: t(section.descriptionKey),
+  locked: isLinkLocked(section, auth.permissions)
 })))
 </script>

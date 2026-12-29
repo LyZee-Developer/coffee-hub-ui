@@ -1,9 +1,11 @@
+import { MODULE_PERMISSIONS } from "~/constant/PermissionConstant";
+
 export interface AppLink {
   labelKey: string;
   descriptionKey: string;
   icon: string;
   to: string;
-  /** Pages shown as cards on this link's page (Dashboard, HR). The menu item stays highlighted on them. */
+  permission?: string;
   sections?: AppLink[];
 }
 
@@ -20,6 +22,7 @@ export const DASHBOARD_SECTIONS: AppLink[] = [
     descriptionKey: "dashboard.employees.description",
     icon: "i-lucide-chart-pie",
     to: "/dashboard/employees",
+    permission: MODULE_PERMISSIONS.employeeDashboard,
   },
 ];
 
@@ -37,6 +40,7 @@ export const HR_SECTIONS: AppLink[] = [
     descriptionKey: "home.cards.employees",
     icon: "i-lucide-users",
     to: "/employees",
+    permission: MODULE_PERMISSIONS.employees,
   },
   {
     labelKey: "hr.attendance.title",
@@ -60,6 +64,7 @@ export const SALE_SECTIONS: AppLink[] = [
     descriptionKey: "home.cards.orders",
     icon: "i-lucide-receipt",
     to: "/orders",
+    permission: MODULE_PERMISSIONS.orders,
   },
 ];
 
@@ -143,42 +148,49 @@ export const SETTINGS_SECTIONS: AppLink[] = [
     descriptionKey: "settings.business.description",
     icon: "i-lucide-building-2",
     to: "/settings/business",
+    permission: MODULE_PERMISSIONS.businessConfig,
   },
   {
     labelKey: "settings.branch.title",
     descriptionKey: "settings.branch.description",
     icon: "i-lucide-store",
     to: "/settings/branch",
+    permission: MODULE_PERMISSIONS.branch,
   },
   {
     labelKey: "settings.userAccounts.title",
     descriptionKey: "settings.userAccounts.description",
     icon: "i-lucide-user-key",
     to: "/settings/user-accounts",
+    permission: MODULE_PERMISSIONS.userAccounts,
   },
   {
     labelKey: "settings.roles.title",
     descriptionKey: "settings.roles.description",
     icon: "i-lucide-users",
     to: "/settings/roles",
+    permission: MODULE_PERMISSIONS.roles,
   },
   {
     labelKey: "settings.permissions.title",
     descriptionKey: "settings.permissions.description",
     icon: "i-lucide-shield-check",
     to: "/settings/permissions",
+    permission: MODULE_PERMISSIONS.permissions,
   },
   {
     labelKey: "settings.permissionGroups.title",
     descriptionKey: "settings.permissionGroups.description",
     icon: "i-lucide-folder-lock",
     to: "/settings/permission-groups",
+    permission: MODULE_PERMISSIONS.permissionGroups,
   },
   {
     labelKey: "settings.userPermissions.title",
     descriptionKey: "settings.userPermissions.description",
     icon: "i-lucide-user-cog",
     to: "/settings/user-permissions",
+    permission: MODULE_PERMISSIONS.userPermissions,
   },
   {
     labelKey: "settings.display.title",

@@ -17,16 +17,23 @@
     </template>
 
     <template #fullName-cell="{ row }">
-      <div class="min-w-0 max-w-64">
-        <p class="truncate font-medium text-highlighted">
-          {{ row.original.fullName }}
-        </p>
-        <p
-          v-if="row.original.fullNameEn"
-          class="truncate text-caption text-muted"
-        >
-          {{ row.original.fullNameEn }}
-        </p>
+      <div class="flex max-w-72 items-center gap-3">
+        <PhotoAvatar
+          :src="employeePhotoUrl(row.original)"
+          :name="row.original.fullNameEn ?? row.original.fullName"
+          class="shrink-0"
+        />
+        <div class="min-w-0">
+          <p class="truncate font-medium text-highlighted">
+            {{ row.original.fullName }}
+          </p>
+          <p
+            v-if="row.original.fullNameEn"
+            class="truncate text-caption text-muted"
+          >
+            {{ row.original.fullNameEn }}
+          </p>
+        </div>
       </div>
     </template>
 
@@ -79,6 +86,7 @@
 <script setup lang="ts">
 // Imports
 import type { TableColumn } from '@nuxt/ui'
+import PhotoAvatar from '~/components/common/PhotoAvatar.vue'
 import EmployeeBranchList from '~/components/employee/EmployeeBranchList.vue'
 import EmployeeRowActions from '~/components/employee/EmployeeRowActions.vue'
 import type { EmployeeResponse } from '~/types/employee'

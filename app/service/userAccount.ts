@@ -6,6 +6,9 @@ import type {
 } from '~/types/userAccount'
 import type { UserAccountSummary } from '~/types/userPermission'
 
+/** The app waits for the permissions before it opens a page, so a server that hangs must not block it for long. */
+const PERMISSIONS_TIMEOUT_MS = 8000
+
 /**
  * HTTP calls for logins: /employees/{id}/user-account/** (contract Phase 5; `{id}` is the EMPLOYEE id, not the login id)
  * and /user-accounts/options (user-permission-api-requests.md, section 2).
@@ -22,6 +25,11 @@ export function useUserAccountService() {
   /** One employee's login; 404 NOT_FOUND when they have none. GET /employees/{id}/user-account */
   function getOne(employeeId: number) {
     return api<UserAccountResponse>(`/employees/${employeeId}/user-account`)
+  }
+
+  /** The permission codes this employee may use now, sorted; [] for a disabled login. GET /employees/{id}/user-account/permissions */
+  function getPermissions(employeeId: number) {
+    return api<string[]>(`/employees/${employeeId}/user-account/permissions`, { timeout: PERMISSIONS_TIMEOUT_MS })
   }
 
   /** Creates the employee's login; it can sign in right away. POST /employees/{id}/user-account (201) */
@@ -44,6 +52,7 @@ export function useUserAccountService() {
   return {
     options,
     getOne,
+    getPermissions,
     create,
     resetPassword,
     changeStatus

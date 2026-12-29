@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emptyEmployeeFilters, hasEmployeeFilters, toEmployeeListQuery } from '~/utils/EmployeeUtils'
+import { employeePhotoUrl, emptyEmployeeFilters, hasEmployeeFilters, toEmployeeListQuery } from '~/utils/EmployeeUtils'
 
 describe('toEmployeeListQuery', () => {
   it('sends only the page and size when no filter is set', () => {
@@ -22,5 +22,16 @@ describe('hasEmployeeFilters', () => {
     expect(hasEmployeeFilters(emptyEmployeeFilters())).toBe(false)
     expect(hasEmployeeFilters({ ...emptyEmployeeFilters(), q: 'sok' })).toBe(true)
     expect(hasEmployeeFilters({ ...emptyEmployeeFilters(), status: 'active' })).toBe(true)
+  })
+})
+
+describe('employeePhotoUrl', () => {
+  it('is the first image, at the address the browser can open', () => {
+    const images = [{ id: 7, url: '/files/7/content', description: null }, { id: 3, url: '/files/3/content', description: null }]
+    expect(employeePhotoUrl({ images })).toBe('/api/files/7/content')
+  })
+
+  it('is undefined for an employee without images', () => {
+    expect(employeePhotoUrl({ images: [] })).toBeUndefined()
   })
 })

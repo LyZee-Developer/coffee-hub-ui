@@ -14,6 +14,11 @@ export function useEmployeeService() {
     return api<PageResponse<EmployeeResponse>>('/employees', { query: { ...query, sort: 'employeeCode,asc' } })
   }
 
+  /** One employee. GET /employees/{id} */
+  function get(id: number) {
+    return api<EmployeeResponse>(`/employees/${id}`)
+  }
+
   /** Creates an employee; it starts active, without a login. POST /employees (201) */
   function create(body: EmployeeRequest) {
     return api<EmployeeResponse>('/employees', { method: 'POST', body })
@@ -32,6 +37,7 @@ export function useEmployeeService() {
 
   return {
     list,
+    get,
     create,
     update,
     changeStatus

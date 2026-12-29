@@ -1,55 +1,17 @@
-<!--
-  Give a user extra permissions, or change them (user-permission-api-design.md, 3.2 and 3.5).
-  Creating: pick a user first; the tick list appears once the parent has loaded what the role already gives.
-  Editing: the user is fixed and only the ticks change.
-  Presentational: it checks the rules and emits; the parent component loads, saves and passes errors back.
--->
 <template>
-  <UModal
-    :open="open"
-    :title="isEditing ? t('userPermissions.form.editTitle') : t('userPermissions.form.createTitle')"
-    :description="t('userPermissions.form.description')"
-    :dismissible="!saving"
-    :ui="{ content: 'sm:max-w-lg' }"
-    @update:open="value => emit('update:open', value)"
-  >
+  <UModal :open="open" :title="isEditing ? t('userPermissions.form.editTitle') : t('userPermissions.form.createTitle')"
+    :description="t('userPermissions.form.description')" :dismissible="!saving" :ui="{ content: 'sm:max-w-lg' }"
+    @update:open="value => emit('update:open', value)">
     <template #body>
-      <UAlert
-        v-if="hasNoUsers"
-        color="info"
-        variant="subtle"
-        icon="i-lucide-users"
-        :title="t('userPermissions.form.noUsersTitle')"
-        :description="t('userPermissions.form.noUsersText')"
-      />
-      <UForm
-        v-else
-        :id="FORM_ID"
-        ref="form"
-        v-slot="{ errors }"
-        :state="state"
-        :validate="validate"
-        :validate-on="[]"
-        class="flex flex-col gap-4"
-        @submit="onSubmit"
-      >
-        <UAlert
-          v-if="banner"
-          role="alert"
-          color="error"
-          variant="subtle"
-          icon="i-lucide-circle-alert"
-          :title="banner"
-        />
+      <UAlert v-if="hasNoUsers" color="info" variant="subtle" icon="i-lucide-users"
+        :title="t('userPermissions.form.noUsersTitle')" :description="t('userPermissions.form.noUsersText')" />
+      <UForm v-else :id="FORM_ID" ref="form" v-slot="{ errors }" :state="state" :validate="validate" :validate-on="[]"
+        class="flex flex-col gap-4" @submit="onSubmit">
+        <UAlert v-if="banner" role="alert" color="error" variant="subtle" icon="i-lucide-circle-alert"
+          :title="banner" />
 
-        <div
-          v-if="isEditing && user"
-          class="flex items-center gap-3 rounded-lg bg-elevated/60 px-3 py-2"
-        >
-          <UAvatar
-            :alt="user.fullNameEn ?? user.fullName"
-            class="shrink-0"
-          />
+        <div v-if="isEditing && user" class="flex items-center gap-3 rounded-lg bg-elevated/60 px-3 py-2">
+          <UAvatar :alt="user.fullNameEn ?? user.fullName" class="shrink-0" />
           <div class="min-w-0">
             <p class="break-words text-sm font-medium text-highlighted">
               {{ pickLocalizedName(user.fullName, user.fullNameEn, locale) }}
@@ -59,62 +21,30 @@
             </p>
           </div>
         </div>
-        <UFormField
-          v-else
-          :label="t('userPermissions.form.user')"
-          :help="t('userPermissions.form.userHelp')"
-          name="userAccountId"
-          required
-        >
-          <USelectMenu
-            v-model="state.userAccountId"
-            :items="accountItems"
-            value-key="id"
+        <UFormField v-else :label="t('userPermissions.form.user')" :help="t('userPermissions.form.userHelp')"
+          name="userAccountId" required>
+          <USelectMenu v-model="state.userAccountId" :items="accountItems" value-key="id"
             :filter-fields="['label', 'description']"
             :search-input="{ placeholder: t('userPermissions.form.userSearch') }"
-            :placeholder="t('userPermissions.form.userPlaceholder')"
-            :disabled="saving"
-            icon="i-lucide-user"
-            class="w-full"
-            @update:model-value="onUserPicked"
-          >
+            :placeholder="t('userPermissions.form.userPlaceholder')" :disabled="saving" icon="i-lucide-user"
+            class="w-full" @update:model-value="onUserPicked">
             <template #empty>
               {{ t('userPermissions.page.noMatchTitle') }}
             </template>
           </USelectMenu>
         </UFormField>
 
-        <UserPermissionPicker
-          v-if="user"
-          :permissions="permissions"
-          :selected-codes="state.tickedCodes"
-          :role-codes="user.roleAllowedCodes"
-          :disabled="saving"
+        <UserPermissionPicker v-if="user" :permissions="permissions" :selected-codes="state.tickedCodes"
+          :role-codes="user.roleAllowedCodes" :disabled="saving"
           :error="errors.find(error => error.name === 'tickedCodes')?.message ?? null"
-          @update:selected-codes="onTicked"
-        />
-        <UAlert
-          v-else-if="userStatus === 'error'"
-          color="error"
-          variant="subtle"
-          icon="i-lucide-circle-alert"
+          @update:selected-codes="onTicked" />
+        <UAlert v-else-if="userStatus === 'error'" color="error" variant="subtle" icon="i-lucide-circle-alert"
           :title="t('userPermissions.errors.userLoadFailed')"
-          :actions="[{ label: t('common.tryAgain'), color: 'neutral', variant: 'soft', icon: 'i-lucide-rotate-cw', onClick: onUserPicked }]"
-        />
-        <div
-          v-else-if="userStatus === 'loading'"
-          class="flex flex-col gap-2"
-        >
-          <USkeleton
-            v-for="row in SKELETON_ROWS"
-            :key="row"
-            class="h-10 w-full"
-          />
+          :actions="[{ label: t('common.tryAgain'), color: 'neutral', variant: 'soft', icon: 'i-lucide-rotate-cw', onClick: onUserPicked }]" />
+        <div v-else-if="userStatus === 'loading'" class="flex flex-col gap-2">
+          <USkeleton v-for="row in SKELETON_ROWS" :key="row" class="h-10 w-full" />
         </div>
-        <p
-          v-else
-          class="rounded-lg px-3 py-6 text-center text-sm text-muted ring ring-default"
-        >
+        <p v-else class="rounded-lg px-3 py-6 text-center text-sm text-muted ring ring-default">
           {{ t('userPermissions.form.chooseUserFirst') }}
         </p>
       </UForm>
@@ -122,23 +52,11 @@
 
     <template #footer>
       <div class="flex w-full justify-end gap-2">
-        <UButton
-          type="button"
-          color="neutral"
-          variant="ghost"
-          :label="t('permissions.form.cancel')"
-          :disabled="saving"
-          @click="emit('update:open', false)"
-        />
-        <UButton
-          v-if="!hasNoUsers"
-          type="submit"
-          :form="FORM_ID"
-          color="primary"
-          :loading="saving"
+        <UButton type="button" color="neutral" variant="ghost" :label="t('permissions.form.cancel')" :disabled="saving"
+          @click="emit('update:open', false)" />
+        <UButton v-if="!hasNoUsers" type="submit" :form="FORM_ID" color="primary" :loading="saving"
           :disabled="isSubmitDisabled"
-          :label="isEditing ? t('permissions.form.save') : t('userPermissions.form.give')"
-        />
+          :label="isEditing ? t('permissions.form.save') : t('userPermissions.form.give')" />
       </div>
     </template>
   </UModal>

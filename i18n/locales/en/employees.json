@@ -120,7 +120,9 @@
       "created": "Employee {code} added",
       "updated": "Changes saved",
       "deleted": "{name} was turned off",
-      "restored": "{name} was restored"
+      "restored": "{name} was restored",
+      "photoFailed": "The photo wasn't saved",
+      "photoFailedHelp": "The other details of {name} are saved. Edit the employee to try the photo again."
     },
     "errors": {
       "cardTaken": "Another employee already has this ID card number.",
@@ -138,7 +140,7 @@
     },
     "confirm": {
       "saveTitle": "Save changes to {name}?",
-      "saveText": "The new details, role and branches apply right away.",
+      "saveText": "The new details, photo, role and branches apply right away.",
       "saveConfirm": "Save changes",
       "deleteTitle": "Delete {name}?",
       "deleteText": "The employee is turned off and can't sign in. Their data is kept, and you can restore them later.",

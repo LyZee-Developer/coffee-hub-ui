@@ -1,15 +1,21 @@
 import { defineStore } from 'pinia'
-import { BRANCH_OPTIONS_SIZE, EMPLOYEE_PAGE_SIZE } from '~/constant/EmployeeConstant'
+import { BRANCH_OPTIONS_SIZE, EMPLOYEE_FILE_TYPE, EMPLOYEE_PAGE_SIZE } from '~/constant/EmployeeConstant'
 import { useBranchService } from '~/service/branch'
 import { useEmployeeService } from '~/service/employee'
+import { useFileService } from '~/service/file'
 import { useRoleService } from '~/service/role'
+import { useAuthStore } from '~/store/auth'
 import type { RoleSummary } from '~/types/auth'
 import type { BranchSummary } from '~/types/branch'
 import type { EmployeeListFilters, EmployeeRequest, EmployeeResponse } from '~/types/employee'
+import type { ImageSummary } from '~/types/file'
 import type { PageResponse } from '~/types/page'
 
 /** Where a list is: nothing asked yet, loading, shown, or failed to load. */
 export type EmployeeLoadStatus = 'idle' | 'loading' | 'ready' | 'error'
+
+/** The smallest sort order, so the photo is the employee's first image. */
+const PHOTO_SORT_ORDER = 0
 
 /**
  * Employees for the Employees page (Organisation management contract, Phase 4).
@@ -103,6 +109,40 @@ export const useEmployeeStore = defineStore('employee', () => {
     return updated
   }
 
+  /** Replaces the employee's photo with this file, or removes it when `photo` is null. */
+  async function changePhoto(employee: EmployeeResponse, photo: File | null) {
+    const fileService = useFileService()
+    const [oldPhoto, ...otherImages] = employee.images
+    try {
+      // Upload first: if that fails, the old photo is still there.
+      if (photo) {
+        await fileService.upload({ file: photo, type: EMPLOYEE_FILE_TYPE, objectId: employee.id, sortOrder: PHOTO_SORT_ORDER })
+      }
+      if (oldPhoto) await fileService.remove(oldPhoto.id)
+      if (photo && otherImages.length > 0) await moveBehindPhoto(employee.id, otherImages)
+    } finally {
+      // Also after a failure: a part may be done already.
+      await loadList()
+      // Your own photo is in the top bar too.
+      const auth = useAuthStore()
+      if (auth.session?.employee.id === employee.id) await auth.reloadPhoto()
+    }
+  }
+
+  /**
+   * The first image is the photo, and with the same sort order the oldest comes first. So older images that share
+   * the photo's sort order move one place back, or one of them would be shown instead of the new photo.
+   */
+  async function moveBehindPhoto(employeeId: number, images: ImageSummary[]) {
+    const fileService = useFileService()
+    const imageIds = images.map(image => image.id)
+    const files = await fileService.list(EMPLOYEE_FILE_TYPE, employeeId)
+    const filesToMove = files.filter(file => imageIds.includes(file.id) && file.sortOrder === PHOTO_SORT_ORDER)
+    for (const file of filesToMove) {
+      await fileService.update(file.id, { description: file.description, sortOrder: PHOTO_SORT_ORDER + 1 })
+    }
+  }
+
   /** Turns an employee off (the app's "delete") or back on. */
   async function changeStatus(id: number, active: boolean) {
     state.busyIds.push(id)
@@ -115,5 +155,5 @@ export const useEmployeeStore = defineStore('employee', () => {
     }
   }
 
-  return { ...toRefs(state), employees, loadList, setFilters, loadOptions, create, update, changeStatus }
+  return { ...toRefs(state), employees, loadList, setFilters, loadOptions, create, update, changePhoto, changeStatus }
 })

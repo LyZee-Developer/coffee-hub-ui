@@ -2,15 +2,17 @@
   The app's one "Are you sure?" dialog (owner's choice 2026-12-21): every update or delete asks with it first.
   Centered: a colored shape on soft rings, title, description, then Cancel and the confirm button side by side.
   `status` picks the look: success, error (danger), warning, info or neutral (constant/ConfirmConstant.ts).
+  With `show-cancel` off it only informs (AppLockedNotice.vue): one button to close it.
   Presentational: it emits `confirm`; the page does the work, sets `loading`, and passes a problem back in `error`.
 -->
 <template>
+  <!-- z-50 keeps the dialog above whatever opened it, e.g. the phone menu -->
   <UModal
     :open="open"
     :title="title"
     :description="description"
     :dismissible="!loading"
-    :ui="{ content: 'sm:max-w-md rounded-2xl' }"
+    :ui="{ overlay: 'z-50', content: 'z-50 sm:max-w-md rounded-2xl' }"
     @update:open="value => emit('update:open', value)"
   >
     <template #content>
@@ -65,8 +67,9 @@
           class="mt-5 text-left"
         />
 
-        <div class="mt-6 grid w-full grid-cols-2 gap-3">
+        <div :class="['mt-6 grid w-full gap-3', { 'grid-cols-2': showCancel }]">
           <UButton
+            v-if="showCancel"
             type="button"
             color="neutral"
             variant="outline"
@@ -109,6 +112,8 @@ const props = withDefaults(defineProps<{
   confirmLabel: string
   /** Already translated; defaults to "Cancel". */
   cancelLabel?: string
+  /** False for a message with nothing to decide: only the confirm button shows. */
+  showCancel?: boolean
   /** A Lucide icon instead of the status's own glyph. */
   icon?: string
   /** True while the confirmed action runs: the buttons wait and the dialog can't be closed. */
@@ -118,6 +123,7 @@ const props = withDefaults(defineProps<{
 }>(), {
   status: 'neutral',
   cancelLabel: undefined,
+  showCancel: true,
   icon: undefined,
   loading: false,
   error: null

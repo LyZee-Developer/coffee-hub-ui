@@ -70,7 +70,7 @@
       <UUser
         :name="collapsed ? undefined : employeeName"
         :description="collapsed ? undefined : roleLabel"
-        :avatar="{ alt: employeeName }"
+        :avatar="{ src: auth.photoUrl, alt: employeeName }"
         size="sm"
         class="min-w-0"
       />
@@ -89,6 +89,7 @@ import type { AppLink } from '~/constant/NavigationConstant'
 const { t, locale } = useI18n()
 const route = useRoute()
 const auth = useAuthStore()
+const { showLockedNotice } = useLockedNotice()
 
 // Computed
 const role = computed(() => auth.session?.employee.role)
@@ -121,6 +122,7 @@ const settingsItems = computed<NavigationMenuItem[]>(() => [{
  * on the HR page, not menu entries.
  */
 function toMenuItem(link: AppLink): NavigationMenuItem {
+  if (isLinkLocked(link, auth.permissions)) return toLockedMenuItem(link)
   return {
     label: t(link.labelKey),
     icon: link.icon,
@@ -128,6 +130,21 @@ function toMenuItem(link: AppLink): NavigationMenuItem {
     // Dashboard, HR and the others stay highlighted on their card pages (e.g. /employees),
     // which the menu doesn't do by itself.
     active: link.sections ? isInLinkSection(link, route.path) : undefined
+  }
+}
+
+/** A grey item with a padlock. It has no `to`, so a click opens the "can't access" popup instead of a page. */
+function toLockedMenuItem(link: AppLink): NavigationMenuItem {
+  const label = t(link.labelKey)
+  return {
+    label,
+    icon: link.icon,
+    trailingIcon: 'i-lucide-lock',
+    class: 'opacity-60',
+    ui: { linkTrailingIcon: 'size-4' },
+    // The collapsed menu shows only icons, so its tooltip says why the item can't be opened.
+    tooltip: { text: t('nav.lockedItem', { page: label }) },
+    onSelect: () => showLockedNotice(label)
   }
 }
 </script>

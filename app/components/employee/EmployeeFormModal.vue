@@ -48,6 +48,13 @@
             {{ t('employees.form.personal') }}
           </legend>
 
+          <PhotoPicker
+            v-model="photo"
+            :current-url="employee ? employeePhotoUrl(employee) : undefined"
+            :name="state.fullNameEn || state.fullName"
+            :disabled="saving"
+          />
+
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <UFormField
               :label="t('employees.fields.fullName')"
@@ -289,10 +296,12 @@
 
 <script lang="ts">
 import type { FormError } from '@nuxt/ui'
+import PhotoPicker from '~/components/common/PhotoPicker.vue'
 import { EMPLOYEE_GENDERS, EMPLOYEE_MAX_LENGTH } from '~/constant/EmployeeConstant'
 import type { RoleSummary } from '~/types/auth'
 import type { BranchSummary } from '~/types/branch'
 import type { EmployeeGender, EmployeeRequest, EmployeeResponse } from '~/types/employee'
+import type { PhotoChange } from '~/types/file'
 import type { EmployeeLoadStatus } from '~/store/employee'
 
 export type EmployeeFormMode = 'create' | 'edit'
@@ -336,7 +345,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:open': [value: boolean]
-  'submit': [values: EmployeeRequest]
+  /** `photo` is what to do with the photo; it is saved after the employee, with its own request. */
+  'submit': [values: EmployeeRequest, photo: PhotoChange]
   'retry-options': []
 }>()
 
@@ -349,6 +359,7 @@ const BRANCH_SETTINGS_PATH = '/settings/branch'
 
 // Refs
 const state = reactive<EmployeeFormValues>(emptyValues())
+const photo = ref<PhotoChange>()
 
 // Computed
 const genderItems = computed(() => EMPLOYEE_GENDERS.map(gender => ({ value: gender.value, label: t(gender.labelKey) })))
@@ -379,6 +390,7 @@ const latestBirthDate = computed(() => toIsoDate(addDays(new Date(), -1)))
 watch(() => props.open, (isOpen) => {
   if (!isOpen) return
   Object.assign(state, props.employee ? toFormValues(props.employee) : emptyValues())
+  photo.value = undefined
   form.value?.clear()
 })
 
@@ -388,7 +400,7 @@ watch(() => props.serverErrors, (errors) => {
 
 // Functions
 function onSubmit() {
-  emit('submit', toRequest(state))
+  emit('submit', toRequest(state), photo.value)
 }
 
 function validate(values: Partial<EmployeeFormValues>): FormError[] {

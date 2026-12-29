@@ -9,7 +9,8 @@ const FAKE_SESSION = {
     fullName: 'Test Person',
     fullNameEn: null,
     username: 'test.person',
-    role: { id: 1, code: 'OWNER', name: 'ម្ចាស់', nameEn: 'Owner' }
+    role: { id: 1, code: 'OWNER', name: 'ម្ចាស់', nameEn: 'Owner' },
+    images: []
   },
   business: null,
   branches: [],
