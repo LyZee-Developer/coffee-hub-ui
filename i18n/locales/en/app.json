@@ -10,6 +10,38 @@
     "permissionsLoadFailed": "We couldn't check what you may open, so some pages are locked. Check your connection and try again.",
     "noPermission": "You don't have permission"
   },
+  "pagination": {
+    "range": "{from}–{to} of {total}",
+    "rowsPerPage": "Rows per page"
+  },
+  "dateInput": {
+    "open": "Open the calendar: {label}",
+    "today": "Today",
+    "clear": "Clear",
+    "months": {
+      "1": "Jan",
+      "2": "Feb",
+      "3": "Mar",
+      "4": "Apr",
+      "5": "May",
+      "6": "Jun",
+      "7": "Jul",
+      "8": "Aug",
+      "9": "Sep",
+      "10": "Oct",
+      "11": "Nov",
+      "12": "Dec"
+    },
+    "weekdays": {
+      "Mon": "Mon",
+      "Tue": "Tue",
+      "Wed": "Wed",
+      "Thu": "Thu",
+      "Fri": "Fri",
+      "Sat": "Sat",
+      "Sun": "Sun"
+    }
+  },
   "confirm": {
     "close": "Close",
     "cancel": "Cancel"
@@ -27,6 +59,7 @@
     "sale": "Sale",
     "product": "Product",
     "orders": "Orders",
+    "categories": "Category",
     "menu": "Menu",
     "inventory": "Inventory",
     "reports": "Reports",
@@ -70,6 +103,7 @@
       "sale": "Orders and sales",
       "product": "Menu and stock",
       "orders": "Take and follow customer orders",
+      "categories": "Group your products, such as Coffee or Tea",
       "menu": "Drinks, food and prices",
       "inventory": "Coffee beans, milk and supplies",
       "reports": "Reports about your branch"
@@ -256,8 +290,14 @@
   },
   "photo": {
     "label": "Photo",
-    "drop": "Drop a photo here, or click to choose",
+    "drop": "Drop a photo here, or choose one from your device",
+    "dropNow": "Drop it to use this photo",
+    "ready": "New photo ready. It is saved when you save the form.",
+    "removed": "Photo removed. It is deleted when you save the form.",
     "rules": "JPG, PNG or WEBP, up to {size} MB",
+    "choose": "Choose photo",
+    "change": "Change photo",
+    "undo": "Undo",
     "remove": "Remove",
     "previewAria": "Show the photo of {name}",
     "crop": {

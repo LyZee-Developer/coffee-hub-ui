@@ -20,7 +20,11 @@ export default defineNuxtConfig({
     head: {
       title: 'Coffee Hub',
       htmlAttrs: { lang: 'km' },
-      link: [{ rel: 'icon', href: '/favicon.ico' }]
+      // The .ico is for browsers that can't show an SVG icon.
+      link: [
+        { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
+        { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' }
+      ]
     }
   },
 
@@ -71,8 +75,8 @@ export default defineNuxtConfig({
   // No URL prefix: /employees stays /employees in both languages.
   i18n: {
     locales: [
-      { code: 'km', language: 'km-KH', name: 'ខ្មែរ', files: ['km/app.json', 'km/auth.json', 'km/businessSettings.json', 'km/branches.json', 'km/employees.json', 'km/roles.json', 'km/permissions.json', 'km/permissionGroups.json', 'km/userAccounts.json', 'km/userPermissions.json'] },
-      { code: 'en', language: 'en-US', name: 'English', files: ['en/app.json', 'en/auth.json', 'en/businessSettings.json', 'en/branches.json', 'en/employees.json', 'en/roles.json', 'en/permissions.json', 'en/permissionGroups.json', 'en/userAccounts.json', 'en/userPermissions.json'] }
+      { code: 'km', language: 'km-KH', name: 'ខ្មែរ', files: ['km/app.json', 'km/auth.json', 'km/businessSettings.json', 'km/branches.json', 'km/categories.json', 'km/employees.json', 'km/employeeReport.json', 'km/roles.json', 'km/permissions.json', 'km/permissionGroups.json', 'km/userAccounts.json', 'km/userPermissions.json'] },
+      { code: 'en', language: 'en-US', name: 'English', files: ['en/app.json', 'en/auth.json', 'en/businessSettings.json', 'en/branches.json', 'en/categories.json', 'en/employees.json', 'en/employeeReport.json', 'en/roles.json', 'en/permissions.json', 'en/permissionGroups.json', 'en/userAccounts.json', 'en/userPermissions.json'] }
     ],
     defaultLocale: 'km',
     strategy: 'no_prefix',

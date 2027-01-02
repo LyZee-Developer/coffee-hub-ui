@@ -9,8 +9,7 @@
       "loadFailedText": "Check your connection and try again.",
       "emptyTitle": "No user accounts yet",
       "emptyText": "Create an account for an employee, so they can sign in.",
-      "noMatchTitle": "No user accounts match",
-      "range": "{from}–{to} of {total}"
+      "noMatchTitle": "No user accounts match"
     },
     "actions": {
       "create": "Create account",

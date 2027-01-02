@@ -1,5 +1,6 @@
 import type { PageResponse } from '~/types/page'
-import type { EmployeeListQuery, EmployeeRequest, EmployeeResponse, EmployeeStatusRequest } from '~/types/employee'
+import type { AppLocale } from '~/composables/useAppLocale'
+import type { EmployeeFilterQuery, EmployeeListQuery, EmployeeRequest, EmployeeResponse, EmployeeStatusRequest } from '~/types/employee'
 
 /**
  * HTTP calls for /employees (Organisation management contract, Phase 4). One function per endpoint the UI uses.
@@ -9,9 +10,14 @@ import type { EmployeeListQuery, EmployeeRequest, EmployeeResponse, EmployeeStat
 export function useEmployeeService() {
   const api = useApi()
 
-  /** One page of employees, sorted by employee code. Filters left undefined are not sent. GET /employees */
+  /** One page of employees, by employee code unless `sort` says otherwise. Filters left undefined are not sent. GET /employees */
   function list(query: EmployeeListQuery) {
-    return api<PageResponse<EmployeeResponse>>('/employees', { query: { ...query, sort: 'employeeCode,asc' } })
+    return api<PageResponse<EmployeeResponse>>('/employees', { query: { ...query, sort: query.sort ?? 'employeeCode,asc' } })
+  }
+
+  /** Every employee that matches the filters, as an Excel file with its values in `lang`. GET /employees/export */
+  function exportExcel(query: EmployeeFilterQuery, lang: AppLocale) {
+    return api<Blob>('/employees/export', { query: { ...query, lang }, responseType: 'blob' })
   }
 
   /** One employee. GET /employees/{id} */
@@ -37,6 +43,7 @@ export function useEmployeeService() {
 
   return {
     list,
+    exportExcel,
     get,
     create,
     update,

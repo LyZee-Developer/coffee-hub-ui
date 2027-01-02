@@ -64,10 +64,8 @@ export interface EmployeeStatusRequest {
   active: boolean
 }
 
-/** Query of GET /employees. Leave a filter out (undefined) to not filter by it. */
-export interface EmployeeListQuery {
-  page: number
-  size: number
+/** Filters of GET /employees and GET /employees/export. Leave one out (undefined) to not filter by it. */
+export interface EmployeeFilterQuery {
   /** Text found in the code, full name, English name or phones. */
   q?: string
   roleId?: number
@@ -75,6 +73,14 @@ export interface EmployeeListQuery {
   active?: boolean
   /** true = only people with a user account; false = only people without one. */
   hasLogin?: boolean
+  /** Field and direction, e.g. 'fullName,desc'. Left out = by employee code. */
+  sort?: string
+}
+
+/** Query of GET /employees: the filters and which page. */
+export interface EmployeeListQuery extends EmployeeFilterQuery {
+  page: number
+  size: number
 }
 
 /** The filters above the employee list (page state, turned into an EmployeeListQuery by EmployeeUtils). */

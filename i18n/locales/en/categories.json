@@ -1,0 +1,100 @@
+{
+  "categories": {
+    "page": {
+      "title": "Category",
+      "subtitle": "Groups of products on the menu, such as Coffee or Tea.",
+      "create": "Create category",
+      "emptyTitle": "No categories yet",
+      "emptyText": "Create your first category, such as Coffee.",
+      "noMatchTitle": "No categories match",
+      "noMatchText": "Try other words or clear the filters.",
+      "loadFailedTitle": "Couldn't load categories",
+      "loadFailedText": "Check your connection, then try again."
+    },
+    "filters": {
+      "search": "Search categories",
+      "searchPlaceholder": "Search by name",
+      "status": "Filter by status",
+      "clear": "Clear filters"
+    },
+    "fields": {
+      "sortOrder": "Order",
+      "name": "Name (Khmer)",
+      "nameEn": "Name (English)",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Turned off"
+    },
+    "actions": {
+      "edit": "Edit",
+      "editAria": "Edit {name}",
+      "delete": "Delete",
+      "deleteAria": "Delete {name}",
+      "restore": "Restore",
+      "restoreAria": "Restore {name}",
+      "turnOff": "Turn off",
+      "turnOn": "Turn on",
+      "statusAria": "{name} is active"
+    },
+    "form": {
+      "createTitle": "Create category",
+      "editTitle": "Edit category",
+      "description": "The Khmer name is required.",
+      "required": "Required",
+      "namePlaceholder": "e.g. កាហ្វេ",
+      "nameEnPlaceholder": "e.g. Coffee",
+      "sortOrderHelp": "The place on the menu. Smaller numbers come first.",
+      "cancel": "Cancel",
+      "create": "Create category",
+      "save": "Save changes",
+      "errors": {
+        "nameRequired": "Enter the Khmer name."
+      }
+    },
+    "toast": {
+      "created": "{name} was created",
+      "updated": "Changes saved",
+      "turnedOff": "{name} was turned off",
+      "turnedOffHelp": "To see it again, set the status filter to Turned off.",
+      "turnedOn": "{name} was turned on"
+    },
+    "errors": {
+      "invalidField": "Check this field.",
+      "checkFields": "Some fields need a change. Check the marked fields.",
+      "notFound": "This category no longer exists. Reload the page.",
+      "inUse": "This category still has active products. Move them or turn them off first.",
+      "saveFailed": "Couldn't save. Check your connection, then try again.",
+      "statusFailed": "Couldn't change the category. Check your connection, then try again."
+    },
+    "confirm": {
+      "save": {
+        "title": "Save changes to {name}?",
+        "text": "The new details show everywhere this category appears, right away.",
+        "confirm": "Save changes"
+      },
+      "delete": {
+        "title": "Delete {name}?",
+        "text": "The category is turned off. Its data is kept, and you can restore it later.",
+        "confirm": "Delete"
+      },
+      "restore": {
+        "title": "Restore {name}?",
+        "text": "The category is turned back on and can be used again.",
+        "confirm": "Restore"
+      },
+      "turnOff": {
+        "title": "Turn off {name}?",
+        "text": "Its data is kept, and you can turn it on again later.",
+        "confirm": "Turn off"
+      },
+      "turnOn": {
+        "title": "Turn on {name}?",
+        "text": "The category is turned back on and can be used again.",
+        "confirm": "Turn on"
+      }
+    }
+  }
+}

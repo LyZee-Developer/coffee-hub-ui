@@ -7,6 +7,7 @@ export type ProblemCode
     | 'CARD_IDENTITY_TAKEN' | 'LAST_ACTIVE_OWNER'
     | 'PERMISSION_CODE_TAKEN' | 'ROLE_PROTECTED' | 'ROLE_CODE_TAKEN' | 'ROLE_IN_USE'
     | 'EMPLOYEE_INACTIVE' | 'USER_ACCOUNT_EXISTS' | 'USERNAME_TAKEN'
+    | 'CATEGORY_IN_USE'
 
 export interface FieldError {
   field: string

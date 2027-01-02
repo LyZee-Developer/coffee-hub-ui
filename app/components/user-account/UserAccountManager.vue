@@ -80,20 +80,11 @@
         </li>
       </ul>
 
-      <div
-        v-if="store.list.totalPages > 1"
-        class="flex flex-wrap items-center justify-between gap-3"
-      >
-        <p class="text-caption text-muted tabular-nums">
-          {{ t('userAccounts.page.range', { ...getShownRange(store.list), total: store.list.totalElements }) }}
-        </p>
-        <UPagination
-          :page="store.page + 1"
-          :items-per-page="store.list.size"
-          :total="store.list.totalElements"
-          @update:page="onPageChange"
-        />
-      </div>
+      <TablePagination
+        :page="store.list"
+        @change-page="store.loadList"
+        @change-size="store.changePageSize"
+      />
     </template>
 
     <UserAccountFormModal
@@ -125,6 +116,7 @@
 <script setup lang="ts">
 // Imports
 import ConfirmModal from '~/components/common/ConfirmModal.vue'
+import TablePagination from '~/components/common/TablePagination.vue'
 import UserAccountFormModal from '~/components/user-account/UserAccountFormModal.vue'
 import type { UserAccountFieldError } from '~/components/user-account/UserAccountFormModal.vue'
 import UserAccountRow from '~/components/user-account/UserAccountRow.vue'
@@ -224,11 +216,6 @@ async function onConfirm() {
     await changeStatus(confirmTarget.value, confirmAction.value === 'enable')
   }
   confirmLoading.value = false
-}
-
-function onPageChange(page: number) {
-  // UPagination counts from 1, the API from 0.
-  void store.loadList(page - 1)
 }
 
 /** Problems go back to the form, which is still open under the dialog. */

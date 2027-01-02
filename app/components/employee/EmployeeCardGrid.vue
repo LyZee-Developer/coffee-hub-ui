@@ -30,11 +30,11 @@
             </template>
           </p>
         </div>
-        <UBadge
-          :color="employee.active ? 'success' : 'neutral'"
-          variant="subtle"
-          :label="employee.active ? t('employees.status.active') : t('employees.status.inactive')"
+        <EmployeeStatusSwitch
+          :employee="employee"
+          :busy="busyIds.includes(employee.id)"
           class="shrink-0"
+          @change="active => emit('changeStatus', employee, active)"
         />
       </div>
 
@@ -78,7 +78,7 @@
             <span class="sr-only">{{ t('employees.fields.phone1') }}</span>
           </dt>
           <dd class="min-w-0 break-words tabular-nums">
-            {{ employee.phone1 ?? EMPTY_VALUE }}
+            {{ formatSavedPhone(employee.phone1) ?? EMPTY_VALUE }}
           </dd>
         </div>
       </dl>
@@ -105,6 +105,7 @@
 import PhotoAvatar from '~/components/common/PhotoAvatar.vue'
 import EmployeeBranchList from '~/components/employee/EmployeeBranchList.vue'
 import EmployeeRowActions from '~/components/employee/EmployeeRowActions.vue'
+import EmployeeStatusSwitch from '~/components/employee/EmployeeStatusSwitch.vue'
 import type { EmployeeResponse } from '~/types/employee'
 
 // Constants
@@ -119,6 +120,7 @@ const emit = defineEmits<{
   edit: [employee: EmployeeResponse]
   delete: [employee: EmployeeResponse]
   restore: [employee: EmployeeResponse]
+  changeStatus: [employee: EmployeeResponse, active: boolean]
 }>()
 
 const { t, locale } = useI18n()

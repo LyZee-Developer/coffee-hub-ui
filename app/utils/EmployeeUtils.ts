@@ -1,5 +1,5 @@
 import { apiFileUrl } from './UrlUtils'
-import type { EmployeeListFilters, EmployeeListQuery, EmployeeResponse } from '~/types/employee'
+import type { EmployeeFilterQuery, EmployeeListFilters, EmployeeListQuery, EmployeeResponse } from '~/types/employee'
 
 /**
  * Helpers for the Employee screens (Organisation management contract, Phase 4). Pure functions only.
@@ -21,12 +21,12 @@ export function emptyEmployeeFilters(): EmployeeListFilters {
 }
 
 /**
- * The GET /employees query for these filters. Empty filters are left out, so the server doesn't filter by them.
- * @example toEmployeeListQuery({ q: ' sok ', roleId: null, branchId: 2, status: 'active' }, 0, 20)
- * // { page: 0, size: 20, q: 'sok', branchId: 2, active: true }
+ * The filters as the API wants them. Empty filters are left out, so the server doesn't filter by them.
+ * @example toEmployeeFilterQuery({ q: ' sok ', roleId: null, branchId: 2, status: 'active' })
+ * // { q: 'sok', branchId: 2, active: true }
  */
-export function toEmployeeListQuery(filters: EmployeeListFilters, page: number, size: number): EmployeeListQuery {
-  const query: EmployeeListQuery = { page, size }
+export function toEmployeeFilterQuery(filters: EmployeeListFilters): EmployeeFilterQuery {
+  const query: EmployeeFilterQuery = {}
   const search = filters.q.trim()
   if (search) query.q = search
   // typeof, not `!== null`: a cleared picker may hand back undefined.
@@ -37,10 +37,17 @@ export function toEmployeeListQuery(filters: EmployeeListFilters, page: number, 
 }
 
 /**
+ * The GET /employees query for one page (0-based) of these filters.
+ * @example toEmployeeListQuery(emptyEmployeeFilters(), 0, 20) // { page: 0, size: 20 }
+ */
+export function toEmployeeListQuery(filters: EmployeeListFilters, page: number, size: number): EmployeeListQuery {
+  return { page, size, ...toEmployeeFilterQuery(filters) }
+}
+
+/**
  * True when any filter is set, so an empty list means "nothing matches" rather than "no employees yet".
  * @example hasEmployeeFilters(emptyEmployeeFilters()) // false
  */
 export function hasEmployeeFilters(filters: EmployeeListFilters): boolean {
-  const query = toEmployeeListQuery(filters, 0, 1)
-  return query.q !== undefined || query.roleId !== undefined || query.branchId !== undefined || query.active !== undefined
+  return Object.keys(toEmployeeFilterQuery(filters)).length > 0
 }

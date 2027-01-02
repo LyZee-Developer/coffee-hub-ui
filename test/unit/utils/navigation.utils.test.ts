@@ -36,6 +36,13 @@ describe('isInLinkSection', () => {
   })
 })
 
+describe('PRODUCT_LINK', () => {
+  it('has a card for Category, Menu and Inventory, and stays highlighted on their pages', () => {
+    expect(PRODUCT_LINK.sections?.map(section => section.to)).toEqual(['/categories', '/menu', '/inventory'])
+    expect(isInLinkSection(PRODUCT_LINK, '/categories')).toBe(true)
+  })
+})
+
 describe('SETTINGS_SECTIONS', () => {
   it('lists every settings page under /settings', () => {
     expect(SETTINGS_SECTIONS.map(section => section.to)).toEqual(['/settings/password', '/settings/business', '/settings/branch', '/settings/user-accounts', '/settings/roles', '/settings/permissions', '/settings/permission-groups', '/settings/user-permissions', '/settings/display'])

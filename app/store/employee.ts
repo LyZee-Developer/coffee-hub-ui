@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
-import { BRANCH_OPTIONS_SIZE, EMPLOYEE_FILE_TYPE, EMPLOYEE_PAGE_SIZE } from '~/constant/EmployeeConstant'
+import { BRANCH_OPTIONS_SIZE, EMPLOYEE_FILE_TYPE } from '~/constant/EmployeeConstant'
+import { DEFAULT_PAGE_SIZE } from '~/constant/PaginationConstant'
 import { useBranchService } from '~/service/branch'
 import { useEmployeeService } from '~/service/employee'
 import { useFileService } from '~/service/file'
@@ -29,6 +30,7 @@ export const useEmployeeStore = defineStore('employee', () => {
     listStatus: 'idle' as EmployeeLoadStatus,
     /** 0-based page number of the list shown. */
     page: 0,
+    pageSize: DEFAULT_PAGE_SIZE,
     filters: emptyEmployeeFilters(),
     /** Employees whose status is being changed, so their buttons can show a spinner. */
     busyIds: [] as number[],
@@ -53,9 +55,11 @@ export const useEmployeeStore = defineStore('employee', () => {
     state.page = page
     state.listStatus = 'loading'
     try {
-      const query = toEmployeeListQuery(state.filters, page, EMPLOYEE_PAGE_SIZE)
+      const query = toEmployeeListQuery(state.filters, page, state.pageSize)
       const list = await useEmployeeService().list(query)
       if (requestNumber !== latestListRequest) return
+      // The last row of the last page was removed: show the page before instead of an empty one.
+      if (isPageOutOfRange(list)) return await loadList(getLastPageIndex(list))
       state.list = list
       state.listStatus = 'ready'
     } catch {
@@ -63,6 +67,12 @@ export const useEmployeeStore = defineStore('employee', () => {
       // The page shows "couldn't load" with Try again; the reason doesn't change what the person can do.
       state.listStatus = 'error'
     }
+  }
+
+  /** Shows another number of rows per page, starting at the first page. */
+  async function changePageSize(size: number) {
+    state.pageSize = size
+    await loadList(0)
   }
 
   /** Applies new filters and shows their first page. */
@@ -155,5 +165,5 @@ export const useEmployeeStore = defineStore('employee', () => {
     }
   }
 
-  return { ...toRefs(state), employees, loadList, setFilters, loadOptions, create, update, changePhoto, changeStatus }
+  return { ...toRefs(state), employees, loadList, changePageSize, setFilters, loadOptions, create, update, changePhoto, changeStatus }
 })

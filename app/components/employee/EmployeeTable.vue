@@ -59,14 +59,14 @@
     </template>
 
     <template #phone1-cell="{ row }">
-      <span class="tabular-nums">{{ row.original.phone1 ?? EMPTY_VALUE }}</span>
+      <span class="tabular-nums">{{ formatSavedPhone(row.original.phone1) ?? EMPTY_VALUE }}</span>
     </template>
 
     <template #active-cell="{ row }">
-      <UBadge
-        :color="row.original.active ? 'success' : 'neutral'"
-        variant="subtle"
-        :label="row.original.active ? t('employees.status.active') : t('employees.status.inactive')"
+      <EmployeeStatusSwitch
+        :employee="row.original"
+        :busy="busyIds.includes(row.original.id)"
+        @change="active => emit('changeStatus', row.original, active)"
       />
     </template>
 
@@ -89,6 +89,7 @@ import type { TableColumn } from '@nuxt/ui'
 import PhotoAvatar from '~/components/common/PhotoAvatar.vue'
 import EmployeeBranchList from '~/components/employee/EmployeeBranchList.vue'
 import EmployeeRowActions from '~/components/employee/EmployeeRowActions.vue'
+import EmployeeStatusSwitch from '~/components/employee/EmployeeStatusSwitch.vue'
 import type { EmployeeResponse } from '~/types/employee'
 
 // Constants
@@ -103,6 +104,7 @@ const emit = defineEmits<{
   edit: [employee: EmployeeResponse]
   delete: [employee: EmployeeResponse]
   restore: [employee: EmployeeResponse]
+  changeStatus: [employee: EmployeeResponse, active: boolean]
 }>()
 
 const { t, locale } = useI18n()

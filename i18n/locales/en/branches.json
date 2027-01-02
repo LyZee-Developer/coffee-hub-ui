@@ -10,8 +10,7 @@
       "emptyTitle": "No branches yet",
       "emptyText": "Add your first branch to start taking orders there.",
       "loadFailedTitle": "Couldn't load branches",
-      "loadFailedText": "Check your connection, then try again.",
-      "range": "{from}–{to} of {total}"
+      "loadFailedText": "Check your connection, then try again."
     },
     "fields": {
       "code": "Code",

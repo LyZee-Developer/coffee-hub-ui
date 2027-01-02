@@ -65,22 +65,26 @@
       class="rounded-xl bg-default py-16 ring ring-default"
     />
 
-    <ul
-      v-else
-      class="flex flex-col gap-3"
-    >
-      <li
-        v-for="group in shownGroups"
-        :key="group.permission.code"
-        class="rounded-xl bg-default ring ring-default"
-      >
-        <PermissionGroupRow
-          :group="group"
-          @edit="openForm(group.permission)"
-          @remove="openRemoveConfirm(group.permission)"
-        />
-      </li>
-    </ul>
+    <template v-else>
+      <ul class="flex flex-col gap-3">
+        <li
+          v-for="group in shownPage.content"
+          :key="group.permission.code"
+          class="rounded-xl bg-default ring ring-default"
+        >
+          <PermissionGroupRow
+            :group="group"
+            @edit="openForm(group.permission)"
+            @remove="openRemoveConfirm(group.permission)"
+          />
+        </li>
+      </ul>
+      <TablePagination
+        :page="shownPage"
+        @change-page="showPage"
+        @change-size="changePageSize"
+      />
+    </template>
 
     <PermissionGroupFormModal
       v-model:open="formOpen"
@@ -109,6 +113,7 @@
 <script setup lang="ts">
 // Imports
 import ConfirmModal from '~/components/common/ConfirmModal.vue'
+import TablePagination from '~/components/common/TablePagination.vue'
 import PermissionGroupFormModal from '~/components/permission-group/PermissionGroupFormModal.vue'
 import type { PermissionGroupFieldError, PermissionGroupFormResult } from '~/components/permission-group/PermissionGroupFormModal.vue'
 import PermissionGroupRow from '~/components/permission-group/PermissionGroupRow.vue'
@@ -154,6 +159,7 @@ const confirmError = ref<string | null>(null)
 
 // Computed
 const shownGroups = computed(() => filterPermissionGroups(store.groups, searchText.value))
+const { shownPage, showPage, changePageSize } = useListPaging(() => shownGroups.value, () => searchText.value)
 
 const confirmName = computed(() => {
   const permission = store.permissions?.find(candidate => candidate.code === confirmCode.value)

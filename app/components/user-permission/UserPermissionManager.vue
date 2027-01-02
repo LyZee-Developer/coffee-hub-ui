@@ -26,12 +26,19 @@
       :actions="[{ label: t('userPermissions.page.clearSearch'), color: 'neutral', variant: 'soft', onClick: clearSearch }]"
       variant="naked" class="rounded-xl bg-default py-16 ring ring-default" />
 
-    <ul v-else class="flex flex-col gap-3">
-      <li v-for="user in shownUsers" :key="user.userAccountId" class="rounded-xl bg-default ring ring-default">
-        <UserPermissionRow :user="user" :role-name="userRoleLabel(user.roleCode, roleNames, t('employees.noRole'))"
-          :permissions="store.permissions" @edit="openForm(user)" @remove="openConfirm('remove', user, [])" />
-      </li>
-    </ul>
+    <template v-else>
+      <ul class="flex flex-col gap-3">
+        <li v-for="user in shownPage.content" :key="user.userAccountId" class="rounded-xl bg-default ring ring-default">
+          <UserPermissionRow :user="user" :role-name="userRoleLabel(user.roleCode, roleNames, t('employees.noRole'))"
+            :permissions="store.permissions" @edit="openForm(user)" @remove="openConfirm('remove', user, [])" />
+        </li>
+      </ul>
+      <TablePagination
+        :page="shownPage"
+        @change-page="showPage"
+        @change-size="changePageSize"
+      />
+    </template>
 
     <UserPermissionFormModal v-model:open="formOpen" :is-editing="editingUser !== null"
       :user="editingUser ?? store.pickedUser" :user-status="store.pickedUserStatus" :accounts="store.accountsToAdd"
@@ -49,6 +56,7 @@
 <script setup lang="ts">
 // Imports
 import ConfirmModal from '~/components/common/ConfirmModal.vue'
+import TablePagination from '~/components/common/TablePagination.vue'
 import UserPermissionFormModal from '~/components/user-permission/UserPermissionFormModal.vue'
 import UserPermissionRow from '~/components/user-permission/UserPermissionRow.vue'
 import { useUserPermissionStore } from '~/store/userPermission'
@@ -89,6 +97,7 @@ const confirmError = ref<string | null>(null)
 
 // Computed
 const shownUsers = computed(() => filterUserPermissions(store.users ?? [], searchText.value))
+const { shownPage, showPage, changePageSize } = useListPaging(() => shownUsers.value, () => searchText.value)
 
 const roleNames = computed<Record<string, string>>(() => Object.fromEntries(
   store.roles.map(role => [role.code, pickLocalizedName(role.name, role.nameEn, locale.value)])

@@ -74,7 +74,7 @@ const EMPTY_VALUE = '—'
 function factsOf(branch: BranchResponse) {
   return [
     { label: t('branches.fields.city'), icon: 'i-lucide-map-pin', value: branch.city },
-    { label: t('branches.fields.phone'), icon: 'i-lucide-phone', value: branch.phone },
+    { label: t('branches.fields.phone'), icon: 'i-lucide-phone', value: formatSavedPhone(branch.phone) },
     { label: t('branches.fields.address'), icon: 'i-lucide-map', value: branch.address }
   ]
 }

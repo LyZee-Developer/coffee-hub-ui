@@ -205,15 +205,15 @@ const groups = computed(() => {
       facts: [
         { label: t('employees.fields.gender'), value: t(`employees.gender.${employee.gender}`) },
         { label: t('employees.fields.dateOfBirth'), value: formatDay(employee.dateOfBirth) },
-        { label: t('employees.fields.cardIdentityNo'), value: employee.cardIdentityNo, wide: true }
+        { label: t('employees.fields.cardIdentityNo'), value: formatSavedIdCard(employee.cardIdentityNo), wide: true }
       ]
     },
     {
       title: t('employees.form.contact'),
       icon: 'i-lucide-phone',
       facts: [
-        { label: t('employees.fields.phone1'), value: employee.phone1 },
-        { label: t('employees.fields.phone2'), value: employee.phone2 },
+        { label: t('employees.fields.phone1'), value: formatSavedPhone(employee.phone1) },
+        { label: t('employees.fields.phone2'), value: formatSavedPhone(employee.phone2) },
         { label: t('employees.fields.address'), value: employee.address, wide: true }
       ]
     },

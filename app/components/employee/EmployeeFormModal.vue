@@ -9,7 +9,7 @@
   <UModal
     :open="open"
     :title="mode === 'create' ? t('employees.form.createTitle') : t('employees.form.editTitle')"
-    :description="t('employees.form.description')"
+    :description="mode === 'create' ? t('employees.form.createDescription') : t('employees.form.description')"
     :dismissible="!saving"
     :ui="{ content: 'sm:max-w-2xl' }"
     @update:open="value => emit('update:open', value)"
@@ -99,11 +99,11 @@
               :label="t('employees.fields.dateOfBirth')"
               name="dateOfBirth"
             >
-              <UInput
+              <DateInput
                 v-model="state.dateOfBirth"
-                type="date"
+                :label="t('employees.fields.dateOfBirth')"
                 :max="latestBirthDate"
-                class="w-full"
+                :open-at="usualBirthDate"
               />
             </UFormField>
 
@@ -111,11 +111,10 @@
               :label="t('employees.fields.cardIdentityNo')"
               name="cardIdentityNo"
             >
-              <UInput
+              <DigitInput
                 v-model="state.cardIdentityNo"
-                :maxlength="EMPLOYEE_MAX_LENGTH.cardIdentityNo"
+                :format="formatIdCard"
                 :placeholder="t('employees.form.cardPlaceholder')"
-                spellcheck="false"
                 class="w-full"
               />
             </UFormField>
@@ -133,10 +132,9 @@
               :label="t('employees.fields.phone1')"
               name="phone1"
             >
-              <UInput
+              <DigitInput
                 v-model="state.phone1"
-                type="tel"
-                :maxlength="EMPLOYEE_MAX_LENGTH.phone"
+                :format="formatPhone"
                 :placeholder="t('employees.form.phonePlaceholder')"
                 class="w-full"
               />
@@ -146,10 +144,9 @@
               :label="t('employees.fields.phone2')"
               name="phone2"
             >
-              <UInput
+              <DigitInput
                 v-model="state.phone2"
-                type="tel"
-                :maxlength="EMPLOYEE_MAX_LENGTH.phone"
+                :format="formatPhone"
                 :placeholder="t('employees.form.phonePlaceholder')"
                 class="w-full"
               />
@@ -183,8 +180,10 @@
               :label="t('employees.fields.role')"
               name="roleId"
             >
+              <!-- A role is optional: the x takes it away again. -->
               <USelectMenu
                 v-model="state.roleId"
+                :clear="{ 'aria-label': t('employees.form.clearRole') }"
                 :items="roleItems"
                 value-key="id"
                 :search-input="false"
@@ -246,12 +245,12 @@
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <UFormField
               :label="t('employees.fields.hireDate')"
+              :hint="mode === 'create' ? t('employees.form.required') : undefined"
               name="hireDate"
             >
-              <UInput
+              <DateInput
                 v-model="state.hireDate"
-                type="date"
-                class="w-full"
+                :label="t('employees.fields.hireDate')"
               />
             </UFormField>
 
@@ -260,11 +259,11 @@
               :help="t('employees.form.endDateHelp')"
               name="endDate"
             >
-              <UInput
+              <DateInput
                 v-model="state.endDate"
-                type="date"
+                :label="t('employees.fields.endDate')"
                 :min="state.hireDate || undefined"
-                class="w-full"
+                :open-at="state.hireDate || undefined"
               />
             </UFormField>
           </div>
@@ -296,6 +295,8 @@
 
 <script lang="ts">
 import type { FormError } from '@nuxt/ui'
+import DateInput from '~/components/common/DateInput.vue'
+import DigitInput from '~/components/common/DigitInput.vue'
 import PhotoPicker from '~/components/common/PhotoPicker.vue'
 import { EMPLOYEE_GENDERS, EMPLOYEE_MAX_LENGTH } from '~/constant/EmployeeConstant'
 import type { RoleSummary } from '~/types/auth'
@@ -354,6 +355,8 @@ const { t, locale } = useI18n()
 const form = useTemplateRef('form')
 
 const FORM_ID = 'employee-form'
+const USUAL_AGE_YEARS = 25
+const MONTHS_PER_YEAR = 12
 /** Where branches are created (Settings > Branch). */
 const BRANCH_SETTINGS_PATH = '/settings/branch'
 
@@ -385,6 +388,9 @@ const hasNoBranches = computed(() => props.optionsStatus === 'ready' && props.br
 
 /** The date of birth must be in the past, so yesterday is the latest allowed. */
 const latestBirthDate = computed(() => toIsoDate(addDays(new Date(), -1)))
+
+/** The birth calendar opens about here, so nobody has to go back from this year. */
+const usualBirthDate = computed(() => toIsoDate(addMonths(new Date(), -USUAL_AGE_YEARS * MONTHS_PER_YEAR)))
 
 // Watchers
 watch(() => props.open, (isOpen) => {
@@ -418,6 +424,10 @@ function validate(values: Partial<EmployeeFormValues>): FormError[] {
   if (!isOwnerRoleChosen.value && (values.branchIds?.length ?? 0) === 0) {
     errors.push({ name: 'branchIds', message: t('employees.form.errors.branchesRequired') })
   }
+  // Only for new employees (owner's choice 2026-12-31): older ones may have no hire date and must stay editable.
+  if (props.mode === 'create' && !values.hireDate) {
+    errors.push({ name: 'hireDate', message: t('employees.form.errors.hireDateRequired') })
+  }
   // 'YYYY-MM-DD' text sorts the same way as the dates it holds.
   if (values.hireDate && values.endDate && values.endDate < values.hireDate) {
     errors.push({ name: 'endDate', message: t('employees.errors.endBeforeHire') })
@@ -450,9 +460,9 @@ function toFormValues(employee: EmployeeResponse): EmployeeFormValues {
     fullNameEn: employee.fullNameEn ?? '',
     gender: employee.gender,
     dateOfBirth: employee.dateOfBirth ?? '',
-    cardIdentityNo: employee.cardIdentityNo ?? '',
-    phone1: employee.phone1 ?? '',
-    phone2: employee.phone2 ?? '',
+    cardIdentityNo: formatSavedIdCard(employee.cardIdentityNo) ?? '',
+    phone1: formatSavedPhone(employee.phone1) ?? '',
+    phone2: formatSavedPhone(employee.phone2) ?? '',
     address: employee.address ?? '',
     jobTitle: employee.jobTitle ?? '',
     hireDate: employee.hireDate ?? '',
@@ -469,7 +479,7 @@ function toRequest(values: EmployeeFormValues): EmployeeRequest {
     fullNameEn: values.fullNameEn.trim() || null,
     gender: values.gender as EmployeeGender,
     dateOfBirth: values.dateOfBirth || null,
-    cardIdentityNo: values.cardIdentityNo.trim() || null,
+    cardIdentityNo: toSavedIdCard(values.cardIdentityNo),
     phone1: values.phone1.trim() || null,
     phone2: values.phone2.trim() || null,
     address: values.address.trim() || null,

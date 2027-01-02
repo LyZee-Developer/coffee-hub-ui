@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { BRANCH_PAGE_SIZE } from '~/constant/BranchConstant'
+import { DEFAULT_PAGE_SIZE } from '~/constant/PaginationConstant'
 import { useBranchService } from '~/service/branch'
 import type { BranchRequest, BranchResponse } from '~/types/branch'
 import type { PageResponse } from '~/types/page'
@@ -18,6 +18,7 @@ export const useBranchStore = defineStore('branch', () => {
     listStatus: 'idle' as BranchListStatus,
     /** 0-based page number of the list shown. */
     page: 0,
+    pageSize: DEFAULT_PAGE_SIZE,
     /** Branches whose status is being changed, so their buttons can show a spinner. */
     busyIds: [] as number[]
   })
@@ -29,12 +30,21 @@ export const useBranchStore = defineStore('branch', () => {
     state.page = page
     state.listStatus = 'loading'
     try {
-      state.list = await useBranchService().list({ page, size: BRANCH_PAGE_SIZE })
+      const list = await useBranchService().list({ page, size: state.pageSize })
+      // The last row of the last page was removed: show the page before instead of an empty one.
+      if (isPageOutOfRange(list)) return await loadList(getLastPageIndex(list))
+      state.list = list
       state.listStatus = 'ready'
     } catch {
       // The page shows "couldn't load" with Try again; the reason doesn't change what the person can do.
       state.listStatus = 'error'
     }
+  }
+
+  /** Shows another number of rows per page, starting at the first page. */
+  async function changePageSize(size: number) {
+    state.pageSize = size
+    await loadList(0)
   }
 
   async function create(body: BranchRequest) {
@@ -61,5 +71,5 @@ export const useBranchStore = defineStore('branch', () => {
     }
   }
 
-  return { ...toRefs(state), branches, loadList, create, update, changeStatus }
+  return { ...toRefs(state), branches, loadList, changePageSize, create, update, changeStatus }
 })

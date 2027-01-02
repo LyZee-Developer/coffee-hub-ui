@@ -1,0 +1,7 @@
+<!-- Browser tab icon: the same white cup on brand blue as the logo in the sidebar (Lucide "coffee"). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="8" fill="#1E90FF"/>
+  <g transform="translate(5.5 5) scale(.9)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4">
+    <path d="M10 2v2m4-2v2m2 4a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1M6 2v2"/>
+  </g>
+</svg>

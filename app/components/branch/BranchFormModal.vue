@@ -30,8 +30,7 @@
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <UFormField :label="t('branches.fields.phone')" name="phone">
-            <UInput v-model="state.phone" type="tel" :maxlength="BRANCH_MAX_LENGTH.phone"
-              :placeholder="t('branches.form.phonePlaceholder')" class="w-full" />
+            <DigitInput v-model="state.phone" :format="formatPhone" :placeholder="t('branches.form.phonePlaceholder')" class="w-full" />
           </UFormField>
 
           <UFormField :label="t('branches.fields.city')" name="city">
@@ -60,6 +59,7 @@
 
 <script lang="ts">
 import type { FormError } from '@nuxt/ui'
+import DigitInput from '~/components/common/DigitInput.vue'
 import { BRANCH_CODE_PATTERN, BRANCH_MAX_LENGTH } from '~/constant/BranchConstant'
 import type { BranchRequest, BranchResponse } from '~/types/branch'
 
@@ -147,7 +147,7 @@ function toFormValues(branch: BranchResponse): BranchFormValues {
     code: branch.code,
     name: branch.name,
     nameEn: branch.nameEn ?? '',
-    phone: branch.phone ?? '',
+    phone: formatSavedPhone(branch.phone) ?? '',
     address: branch.address ?? '',
     city: branch.city ?? ''
   }

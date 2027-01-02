@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
-import { EMPLOYEE_OPTIONS_SIZE, USER_ACCOUNT_PAGE_SIZE } from '~/constant/UserAccountConstant'
+import { DEFAULT_PAGE_SIZE } from '~/constant/PaginationConstant'
+import { EMPLOYEE_OPTIONS_SIZE } from '~/constant/UserAccountConstant'
 import { useEmployeeService } from '~/service/employee'
 import { useUserAccountService } from '~/service/userAccount'
 import type { EmployeeLoadStatus } from '~/store/employee'
@@ -18,6 +19,7 @@ export const useUserAccountStore = defineStore('userAccount', () => {
     listStatus: 'idle' as EmployeeLoadStatus,
     /** 0-based page number of the list shown. */
     page: 0,
+    pageSize: DEFAULT_PAGE_SIZE,
     searchText: '',
     /** Active employees without a login, to pick from in the "Create account" form. */
     employeesWithoutLogin: [] as EmployeeResponse[],
@@ -38,11 +40,14 @@ export const useUserAccountStore = defineStore('userAccount', () => {
     try {
       const employees = await useEmployeeService().list({
         page,
-        size: USER_ACCOUNT_PAGE_SIZE,
+        size: state.pageSize,
         q: state.searchText.trim() || undefined,
         active: true,
         hasLogin: true
       })
+      if (requestNumber !== latestListRequest) return
+      // The last row of the last page was removed: show the page before instead of an empty one.
+      if (isPageOutOfRange(employees)) return await loadList(getLastPageIndex(employees))
       const accountService = useUserAccountService()
       const content = await Promise.all(employees.content.map(async employee => ({
         employee,
@@ -56,6 +61,12 @@ export const useUserAccountStore = defineStore('userAccount', () => {
       // The page shows "couldn't load" with Try again; the reason doesn't change what the person can do.
       state.listStatus = 'error'
     }
+  }
+
+  /** Shows another number of rows per page, starting at the first page. */
+  async function changePageSize(size: number) {
+    state.pageSize = size
+    await loadList(0)
   }
 
   /** Searches and shows the first page of what was found. */
@@ -99,5 +110,5 @@ export const useUserAccountStore = defineStore('userAccount', () => {
     await loadList()
   }
 
-  return { ...toRefs(state), loadList, search, loadEmployeesWithoutLogin, create, resetPassword, changeStatus }
+  return { ...toRefs(state), loadList, changePageSize, search, loadEmployeesWithoutLogin, create, resetPassword, changeStatus }
 })

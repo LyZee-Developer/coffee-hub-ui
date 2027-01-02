@@ -26,3 +26,10 @@ export const PERMISSION_STATUS_FILTERS: { value: PermissionStatusFilter, labelKe
   { value: 'active', labelKey: 'permissions.filters.active' },
   { value: 'inactive', labelKey: 'permissions.filters.inactive' }
 ]
+
+/** Permission codes of the employee buttons. Restore undoes a delete, so it needs the delete code. */
+export const EMPLOYEE_ACTION_PERMISSIONS = {
+  create: 'hr.employee.create',
+  update: 'hr.employee.update',
+  delete: 'hr.employee.delete'
+} as const

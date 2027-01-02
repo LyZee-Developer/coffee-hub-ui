@@ -1,6 +1,6 @@
 <!--
   /products: the Product menu page. Shows one card per page about what the branch sells and keeps
-  (Menu, Inventory), like the HR page. Every role. Cards come from PRODUCT_SECTIONS (constant/NavigationConstant.ts).
+  (Category, Menu, Inventory), like the HR page. Every role. Cards come from PRODUCT_SECTIONS (constant/NavigationConstant.ts).
 -->
 <template>
   <main class="mx-auto flex w-full max-w-[1080px] flex-col gap-6 py-2 sm:py-6">

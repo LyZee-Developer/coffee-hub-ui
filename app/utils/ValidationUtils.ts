@@ -6,7 +6,7 @@ import { getUtf8ByteLength } from './StringUtils'
  * Small checks for form validation. Each returns true/false; the form decides the message.
  * They mirror the API's rules where the contract states them; the server still has the final say.
  * Password rules (8 characters, at most 72 bytes) live in `PasswordRulesUtils.ts`.
- * No phone format check exists on purpose: the contract only limits phone length (ui-spec Q1).
+ * Phone and ID card numbers have no check here: their input only lets digits in (`NumberFormatUtils.ts`).
  */
 
 /**

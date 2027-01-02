@@ -113,6 +113,17 @@
   --animate-fade-in: fade-in 150ms ease-out;
   /* Home cards: rise a little while fading in. `both` keeps them hidden during their delay. */
   --animate-fade-in-up: fade-in-up 320ms ease-out both;
+  /* Sign-in background (AuthBackground.vue). Moves only `transform`, so the browser doesn't repaint each frame. */
+  --animate-drift: drift 18s ease-in-out infinite alternate;
+
+  @keyframes drift {
+    from {
+      transform: translate(0, 0) scale(1);
+    }
+    to {
+      transform: translate(18%, 12%) scale(1.2);
+    }
+  }
 
   @keyframes fade-in-up {
     from {

@@ -5,7 +5,6 @@
     :status="status"
     :locked-until="lockedUntil"
     @submit="onSubmit"
-    @google="onGoogle"
   />
 </template>
 
@@ -27,7 +26,7 @@ const auth = useAuthStore()
 const loginForm = useTemplateRef('loginForm')
 
 // Refs
-const status = ref<'idle' | 'submitting' | 'google-submitting'>('idle')
+const status = ref<'idle' | 'submitting'>('idle')
 const banner = ref<LoginFormBanner | null>(null)
 const lockedUntil = ref<string | null>(null)
 
@@ -53,12 +52,6 @@ async function onSubmit(values: LoginFormValues) {
     if (failure === 'account-locked') lockedUntil.value = toProblem(error)?.data?.lockedUntil ?? null
     await loginForm.value?.resetAfterFailure(failure)
   }
-}
-
-// Part B (B2.3): no loading, no request, just the info notice.
-function onGoogle() {
-  lockedUntil.value = null
-  banner.value = 'google-soon'
 }
 
 function toBanner(error: unknown): LoginFormBanner {

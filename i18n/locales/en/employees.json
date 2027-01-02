@@ -12,8 +12,7 @@
       "noMatchTitle": "No employees match",
       "noMatchText": "Try other words or clear the filters.",
       "loadFailedTitle": "Couldn't load employees",
-      "loadFailedText": "Check your connection, then try again.",
-      "range": "{from}–{to} of {total}"
+      "loadFailedText": "Check your connection, then try again."
     },
     "filters": {
       "search": "Search employees",
@@ -75,7 +74,16 @@
       "delete": "Delete",
       "deleteAria": "Delete {name}",
       "restore": "Restore",
-      "restoreAria": "Restore {name}"
+      "restoreAria": "Restore {name}",
+      "turnOff": "Turn off",
+      "turnOn": "Turn on",
+      "statusAria": "{name} is active"
+    },
+    "locked": {
+      "edit": "You can't edit employees",
+      "delete": "You can't delete employees",
+      "restore": "You can't restore employees",
+      "status": "You can't turn employees on or off"
     },
     "detail": {
       "close": "Close",
@@ -88,17 +96,19 @@
     "form": {
       "createTitle": "Add employee",
       "editTitle": "Edit employee",
-      "description": "Full name, gender and branches are required. The code is given automatically.",
+      "createDescription": "Full name, gender, branches and hire date are required. The code is given automatically.",
+      "description": "Full name, gender and branches are required.",
       "personal": "Personal details",
       "contact": "Contact",
       "work": "Work",
       "required": "Required",
       "fullNamePlaceholder": "e.g. សុខ ស្រីនាង",
       "fullNameEnPlaceholder": "e.g. Sok Sreyneang",
-      "cardPlaceholder": "National ID card number",
+      "cardPlaceholder": "e.g. 010 203 040",
       "phonePlaceholder": "e.g. 012 345 678",
       "addressPlaceholder": "Street, house number, city",
       "rolePlaceholder": "Choose a role",
+      "clearRole": "Remove the role",
       "jobTitlePlaceholder": "e.g. Barista",
       "branchesPlaceholder": "Choose branches",
       "ownerBranches": "An owner works in every branch, so no branch needs to be chosen.",
@@ -110,7 +120,8 @@
       "errors": {
         "fullNameRequired": "Enter the full name in Khmer.",
         "genderRequired": "Choose a gender.",
-        "branchesRequired": "Choose at least one branch."
+        "branchesRequired": "Choose at least one branch.",
+        "hireDateRequired": "Choose the hire date."
       },
       "noBranchesTitle": "No active branch yet",
       "noBranchesText": "Every employee except an owner works in at least one branch. Create a branch first, then come back.",
@@ -120,9 +131,10 @@
       "created": "Employee {code} added",
       "updated": "Changes saved",
       "deleted": "{name} was turned off",
-      "restored": "{name} was restored",
+      "restored": "{name} was turned on",
       "photoFailed": "The photo wasn't saved",
-      "photoFailedHelp": "The other details of {name} are saved. Edit the employee to try the photo again."
+      "photoFailedHelp": "The other details of {name} are saved. Edit the employee to try the photo again.",
+      "deletedHelp": "To see them again, set the status filter to Turned off."
     },
     "errors": {
       "cardTaken": "Another employee already has this ID card number.",
@@ -147,7 +159,12 @@
       "deleteConfirm": "Delete",
       "restoreTitle": "Restore {name}?",
       "restoreText": "The employee is turned back on and can work again.",
-      "restoreConfirm": "Restore"
+      "restoreConfirm": "Restore",
+      "turnOffTitle": "Turn off {name}?",
+      "turnOffText": "They can't sign in. Their data is kept, and you can turn them on again later.",
+      "turnOffConfirm": "Turn off",
+      "turnOnTitle": "Turn on {name}?",
+      "turnOnConfirm": "Turn on"
     }
   }
 }

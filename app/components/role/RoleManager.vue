@@ -63,24 +63,28 @@
       class="rounded-xl bg-default py-16 ring ring-default"
     />
 
-    <ul
-      v-else
-      class="flex flex-col gap-3"
-    >
-      <li
-        v-for="role in shownRoles"
-        :key="role.id"
-        class="rounded-xl bg-default ring ring-default"
-      >
-        <RoleRow
-          :role="role"
-          :permissions="store.permissions"
-          @choose-permissions="openPermissions(role)"
-          @edit="openForm(role)"
-          @delete="openConfirm('delete', role)"
-        />
-      </li>
-    </ul>
+    <template v-else>
+      <ul class="flex flex-col gap-3">
+        <li
+          v-for="role in shownPage.content"
+          :key="role.id"
+          class="rounded-xl bg-default ring ring-default"
+        >
+          <RoleRow
+            :role="role"
+            :permissions="store.permissions"
+            @choose-permissions="openPermissions(role)"
+            @edit="openForm(role)"
+            @delete="openConfirm('delete', role)"
+          />
+        </li>
+      </ul>
+      <TablePagination
+        :page="shownPage"
+        @change-page="showPage"
+        @change-size="changePageSize"
+      />
+    </template>
 
     <RoleFormModal
       v-model:open="formOpen"
@@ -114,6 +118,7 @@
 <script setup lang="ts">
 // Imports
 import ConfirmModal from '~/components/common/ConfirmModal.vue'
+import TablePagination from '~/components/common/TablePagination.vue'
 import RoleFormModal from '~/components/role/RoleFormModal.vue'
 import type { RoleFieldError } from '~/components/role/RoleFormModal.vue'
 import RolePermissionsModal from '~/components/role/RolePermissionsModal.vue'
@@ -163,6 +168,7 @@ const confirmError = ref<string | null>(null)
 
 // Computed
 const shownRoles = computed(() => filterRoles(store.roles ?? [], searchText.value))
+const { shownPage, showPage, changePageSize } = useListPaging(() => shownRoles.value, () => searchText.value)
 
 // Functions
 /** Adding saves at once; an edit asks "Save changes?" first. */

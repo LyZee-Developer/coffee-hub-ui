@@ -1,3 +1,4 @@
+import { formatSavedPhone } from './NumberFormatUtils'
 import {
   BUSINESS_PHONE_PATTERN,
   EXAMPLE_ITEM_PRICE,
@@ -45,7 +46,7 @@ export function toBusinessSettingsForm(settings: BusinessSettingsRequest): Busin
     nameEn: settings.nameEn ?? '',
     legalName: settings.legalName ?? '',
     taxNumber: settings.taxNumber ?? '',
-    phone: settings.phone ?? '',
+    phone: formatSavedPhone(settings.phone) ?? '',
     address: settings.address ?? '',
     logoUrl: settings.logoUrl ?? '',
     baseCurrency: settings.baseCurrency,

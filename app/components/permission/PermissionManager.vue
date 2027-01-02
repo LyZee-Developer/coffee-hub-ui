@@ -69,61 +69,65 @@
       class="rounded-xl bg-default py-16 ring ring-default"
     />
 
-    <ul
-      v-else
-      class="flex flex-col gap-1 rounded-xl bg-default p-2 ring ring-default sm:p-3"
-    >
-      <li
-        v-for="permission in shownPermissions"
-        :key="permission.code"
-      >
-        <div class="flex items-center gap-2 rounded-lg px-2 py-2 hover:bg-elevated/60 sm:gap-3">
-          <UIcon
-            name="i-lucide-shield-check"
-            :class="['size-4 shrink-0', permission.active ? 'text-primary' : 'text-dimmed']"
-            aria-hidden="true"
-          />
-          <div class="min-w-0 flex-1">
-            <p :class="['break-words text-sm font-medium', permission.active ? 'text-highlighted' : 'text-muted']">
-              {{ permission.description }}
-              <UBadge
-                v-if="!permission.active"
+    <template v-else>
+      <ul class="flex flex-col gap-1 rounded-xl bg-default p-2 ring ring-default sm:p-3">
+        <li
+          v-for="permission in shownPage.content"
+          :key="permission.code"
+        >
+          <div class="flex items-center gap-2 rounded-lg px-2 py-2 hover:bg-elevated/60 sm:gap-3">
+            <UIcon
+              name="i-lucide-shield-check"
+              :class="['size-4 shrink-0', permission.active ? 'text-primary' : 'text-dimmed']"
+              aria-hidden="true"
+            />
+            <div class="min-w-0 flex-1">
+              <p :class="['break-words text-sm font-medium', permission.active ? 'text-highlighted' : 'text-muted']">
+                {{ permission.description }}
+                <UBadge
+                  v-if="!permission.active"
+                  color="neutral"
+                  variant="subtle"
+                  size="sm"
+                  :label="t('permissions.status.inactive')"
+                  class="ms-1"
+                />
+              </p>
+              <p class="break-all text-caption text-muted">
+                {{ permission.code }}
+              </p>
+            </div>
+            <div class="flex shrink-0">
+              <UButton
+                type="button"
                 color="neutral"
-                variant="subtle"
+                variant="ghost"
                 size="sm"
-                :label="t('permissions.status.inactive')"
-                class="ms-1"
+                icon="i-lucide-pencil"
+                :title="t('permissions.actions.edit')"
+                :aria-label="t('permissions.actions.editAria', { name: permission.description })"
+                @click="openForm(permission)"
               />
-            </p>
-            <p class="break-all text-caption text-muted">
-              {{ permission.code }}
-            </p>
+              <UButton
+                type="button"
+                :color="permission.active ? 'error' : 'success'"
+                variant="ghost"
+                size="sm"
+                :icon="permission.active ? 'i-lucide-power-off' : 'i-lucide-rotate-ccw'"
+                :title="permission.active ? t('permissions.actions.turnOff') : t('permissions.actions.turnOn')"
+                :aria-label="permission.active ? t('permissions.actions.turnOffAria', { name: permission.description }) : t('permissions.actions.turnOnAria', { name: permission.description })"
+                @click="openConfirm(permission.active ? 'turnOff' : 'turnOn', permission)"
+              />
+            </div>
           </div>
-          <div class="flex shrink-0">
-            <UButton
-              type="button"
-              color="neutral"
-              variant="ghost"
-              size="sm"
-              icon="i-lucide-pencil"
-              :title="t('permissions.actions.edit')"
-              :aria-label="t('permissions.actions.editAria', { name: permission.description })"
-              @click="openForm(permission)"
-            />
-            <UButton
-              type="button"
-              :color="permission.active ? 'error' : 'success'"
-              variant="ghost"
-              size="sm"
-              :icon="permission.active ? 'i-lucide-power-off' : 'i-lucide-rotate-ccw'"
-              :title="permission.active ? t('permissions.actions.turnOff') : t('permissions.actions.turnOn')"
-              :aria-label="permission.active ? t('permissions.actions.turnOffAria', { name: permission.description }) : t('permissions.actions.turnOnAria', { name: permission.description })"
-              @click="openConfirm(permission.active ? 'turnOff' : 'turnOn', permission)"
-            />
-          </div>
-        </div>
-      </li>
-    </ul>
+        </li>
+      </ul>
+      <TablePagination
+        :page="shownPage"
+        @change-page="showPage"
+        @change-size="changePageSize"
+      />
+    </template>
 
     <PermissionFormModal
       v-model:open="formOpen"
@@ -150,6 +154,7 @@
 <script setup lang="ts">
 // Imports
 import ConfirmModal from '~/components/common/ConfirmModal.vue'
+import TablePagination from '~/components/common/TablePagination.vue'
 import PermissionFormModal from '~/components/permission/PermissionFormModal.vue'
 import type { PermissionFieldError } from '~/components/permission/PermissionFormModal.vue'
 import type { ConfirmStatus } from '~/constant/ConfirmConstant'
@@ -198,6 +203,7 @@ const confirmError = ref<string | null>(null)
 const statusItems = computed(() => PERMISSION_STATUS_FILTERS.map(filter => ({ value: filter.value, label: t(filter.labelKey) })))
 
 const shownPermissions = computed(() => filterPermissions(store.list ?? [], searchText.value, statusFilter.value))
+const { shownPage, showPage, changePageSize } = useListPaging(() => shownPermissions.value, () => [searchText.value, statusFilter.value])
 
 // Functions
 /** Create saves at once; an edit asks "Save changes?" first. */

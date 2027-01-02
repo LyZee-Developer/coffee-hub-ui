@@ -1,5 +1,5 @@
 <!--
-  Sign-in panel content: heading, banner, Google button, username/password form.
+  Sign-in panel content: heading, banner, username/password form.
   Presentational: props in, events out. No API calls, no store.
   Spec: docs/features/01-authentication/ui-spec.md sections 3-10 and part B (B2).
 
@@ -36,35 +36,6 @@
         class="mb-6 motion-safe:animate-fade-in"
       />
     </div>
-
-    <UButton
-      type="button"
-      color="neutral"
-      variant="outline"
-      size="lg"
-      block
-      :label="t('login.google')"
-      :disabled="busy"
-      :aria-busy="status === 'google-submitting' || undefined"
-      @click="emit('google')"
-    >
-      <template #leading>
-        <UIcon
-          v-if="status === 'google-submitting'"
-          name="i-lucide-loader-circle"
-          class="size-4.5 shrink-0 text-muted motion-safe:animate-spin"
-        />
-        <GoogleLogo
-          v-else
-          class="size-4.5 shrink-0"
-        />
-      </template>
-    </UButton>
-
-    <USeparator
-      :label="t('login.or')"
-      class="my-5"
-    />
 
     <UForm
       ref="form"
@@ -201,17 +172,14 @@
 <script lang="ts">
 import type { FormError, FormErrorEvent, FormInputEvents, FormSubmitEvent } from '@nuxt/ui'
 
-export type LoginFormStatus = 'idle' | 'submitting' | 'google-submitting'
-
+export type LoginFormStatus = 'idle' | 'submitting'
 
 export type LoginFormBanner
   = | 'wrong-credentials'
     | 'account-locked'
     | 'account-disabled'
     | 'server-error'
-    | 'google-soon'
     | 'session-ended'
-    | 'google-not-linked'
 
 export interface LoginFormValues {
   username: string
@@ -263,7 +231,6 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'submit': [values: LoginFormValues]
-  'google': []
   'update:banner': [banner: LoginFormBanner | null]
 }>()
 
@@ -292,20 +259,10 @@ const BANNERS: Record<LoginFormBanner, BannerConfig> = {
     icon: 'i-lucide-cloud-off',
     message: 'login.banners.serverError'
   },
-  'google-soon': {
-    color: 'info',
-    icon: 'i-lucide-info',
-    message: 'login.banners.googleSoon'
-  },
   'session-ended': {
     color: 'info',
     icon: 'i-lucide-info',
     message: 'login.banners.sessionEnded'
-  },
-  'google-not-linked': {
-    color: 'error',
-    icon: 'i-lucide-circle-alert',
-    message: 'login.banners.googleNotLinked'
   }
 }
 
@@ -355,11 +312,7 @@ const bannerView = computed<BannerConfig | null>(() => {
     : t(config.message)
   return { ...config, message }
 })
-const liveStatus = computed(() => {
-  if (props.status === 'submitting') return t('login.signingIn')
-  if (props.status === 'google-submitting') return t('login.signingInGoogle')
-  return ''
-})
+const liveStatus = computed(() => (props.status === 'submitting' ? t('login.signingIn') : ''))
 
 watch(busy, async (isBusy) => {
   if (!isBusy) return
@@ -371,10 +324,6 @@ watch(busy, async (isBusy) => {
   if (hadFocus && lost) {
     heading.value?.focus()
   }
-})
-
-watch(() => [state.username, state.password], () => {
-  if (props.banner === 'google-soon') emit('update:banner', null)
 })
 
 function onSubmit(event: FormSubmitEvent<LoginFormValues>) {

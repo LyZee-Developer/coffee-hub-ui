@@ -114,7 +114,7 @@ export default defineAppConfig({
           class: { root: 'bg-error-50 text-error-700 ring-error-200 dark:bg-error-950 dark:text-error-300 dark:ring-error-900' }
         },
         {
-          // Info notices (steel, not the brand blue): "session ended", "Google sign-in is coming soon"
+          // Info notices (steel, not the brand blue): "session ended"
           color: 'info',
           variant: 'subtle',
           class: { root: 'bg-info-50 text-info-700 ring-info-200 dark:bg-info-950 dark:text-info-300 dark:ring-info-900' }

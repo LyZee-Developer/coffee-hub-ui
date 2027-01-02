@@ -1,0 +1,20 @@
+{
+  "employeeReport": {
+    "subtitle": "Look up your staff, then download the list as an Excel file.",
+    "username": "Username",
+    "emptyText": "Employees you add on the Employees page show up here.",
+    "sort": {
+      "by": "Sort by {column}",
+      "ascending": "{column}: smallest first. Turn the order around",
+      "descending": "{column}: largest first. Turn the order around"
+    },
+    "export": {
+      "button": "Export Excel",
+      "done": "Excel file downloaded",
+      "failedTitle": "Couldn't export the report",
+      "failedText": "Check your connection, then try again.",
+      "tooManyTitle": "Too many employees for one file",
+      "tooManyText": "A file can have at most {max} employees. Use the filters to get fewer."
+    }
+  }
+}

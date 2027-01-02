@@ -15,7 +15,6 @@ export const BUSINESS_SETTINGS_MAX_LENGTH = {
   nameEn: 150,
   legalName: 200,
   taxNumber: 50,
-  phone: 32,
   address: 255,
   logoUrl: 500,
   receiptHeader: 255,

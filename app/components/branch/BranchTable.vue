@@ -35,7 +35,7 @@
     </template>
 
     <template #phone-cell="{ row }">
-      <span class="tabular-nums">{{ row.original.phone ?? EMPTY_VALUE }}</span>
+      <span class="tabular-nums">{{ formatSavedPhone(row.original.phone) ?? EMPTY_VALUE }}</span>
     </template>
 
     <template #address-cell="{ row }">

@@ -59,6 +59,7 @@
         </UFieldGroup>
 
         <UButton
+          v-if="canCreate"
           type="button"
           color="primary"
           icon="i-lucide-plus"
@@ -144,8 +145,8 @@
       v-else-if="employeeStore.employees.length === 0"
       icon="i-lucide-users"
       :title="t('employees.page.emptyTitle')"
-      :description="t('employees.page.emptyText')"
-      :actions="[{ label: t('employees.page.create'), color: 'primary', icon: 'i-lucide-plus', onClick: onCreate }]"
+      :description="canCreate ? t('employees.page.emptyText') : undefined"
+      :actions="canCreate ? [{ label: t('employees.page.create'), color: 'primary', icon: 'i-lucide-plus', onClick: onCreate }] : []"
       variant="naked"
       class="rounded-xl bg-default py-16 ring ring-default"
     />
@@ -159,6 +160,7 @@
         @edit="onEdit"
         @delete="onDelete"
         @restore="onRestore"
+        @change-status="onChangeStatus"
       />
       <EmployeeCardGrid
         v-else
@@ -168,22 +170,15 @@
         @edit="onEdit"
         @delete="onDelete"
         @restore="onRestore"
+        @change-status="onChangeStatus"
       />
 
-      <div
-        v-if="employeeStore.list && employeeStore.list.totalPages > 1"
-        class="flex flex-wrap items-center justify-between gap-3"
-      >
-        <p class="text-caption text-muted tabular-nums">
-          {{ t('employees.page.range', rangeOf(employeeStore.list)) }}
-        </p>
-        <UPagination
-          :page="employeeStore.page + 1"
-          :items-per-page="employeeStore.list.size"
-          :total="employeeStore.list.totalElements"
-          @update:page="onPageChange"
-        />
-      </div>
+      <TablePagination
+        v-if="employeeStore.list"
+        :page="employeeStore.list"
+        @change-page="employeeStore.loadList"
+        @change-size="employeeStore.changePageSize"
+      />
     </template>
 
     <EmployeeDetailModal
@@ -221,6 +216,7 @@
 <script setup lang="ts">
 // Imports
 import ConfirmModal from '~/components/common/ConfirmModal.vue'
+import TablePagination from '~/components/common/TablePagination.vue'
 import EmployeeCardGrid from '~/components/employee/EmployeeCardGrid.vue'
 import EmployeeDetailModal from '~/components/employee/EmployeeDetailModal.vue'
 import EmployeeFormModal from '~/components/employee/EmployeeFormModal.vue'
@@ -229,17 +225,19 @@ import type { EmployeeFieldError, EmployeeFormMode } from '~/components/employee
 import type { ConfirmStatus } from '~/constant/ConfirmConstant'
 import { EMPLOYEE_SEARCH_DELAY_MS } from '~/constant/EmployeeConstant'
 import type { EmployeeViewMode } from '~/constant/EmployeeConstant'
+import { EMPLOYEE_ACTION_PERMISSIONS } from '~/constant/PermissionConstant'
+import { useAuthStore } from '~/store/auth'
 import { useEmployeeStore } from '~/store/employee'
 import type { EmployeeListFilters, EmployeeRequest, EmployeeResponse } from '~/types/employee'
 import type { PhotoChange } from '~/types/file'
-import type { PageResponse } from '~/types/page'
 
 // Constants
 /** What the confirm dialog is asking about. */
-type ConfirmAction = 'save' | 'delete' | 'restore'
+type ConfirmAction = 'save' | 'delete' | 'restore' | 'turnOff' | 'turnOn'
 
 const { t, locale } = useI18n()
 const toast = useToast()
+const auth = useAuthStore()
 const employeeStore = useEmployeeStore()
 
 useHead({ title: () => t('pageTitle', { page: t('employees.page.title') }) })
@@ -290,6 +288,9 @@ const confirmLoading = ref(false)
 const confirmError = ref<string | null>(null)
 
 // Computed
+/** Without the permission the Add button is hidden (owner's request 2026-12-31). For show only: the server must check too. */
+const canCreate = computed(() => auth.permissions.includes(EMPLOYEE_ACTION_PERMISSIONS.create))
+
 /** True until the first answer arrives; later reloads keep the old list on screen. */
 const isFirstLoad = computed(() => employeeStore.list === null && employeeStore.listStatus !== 'error')
 
@@ -317,6 +318,12 @@ const confirmCopy = computed<{ status: ConfirmStatus, title: string, description
   }
   if (confirmAction.value === 'restore') {
     return { status: 'success', title: t('employees.confirm.restoreTitle', { name }), description: t('employees.confirm.restoreText'), confirmLabel: t('employees.confirm.restoreConfirm') }
+  }
+  if (confirmAction.value === 'turnOff') {
+    return { status: 'warning', title: t('employees.confirm.turnOffTitle', { name }), description: t('employees.confirm.turnOffText'), confirmLabel: t('employees.confirm.turnOffConfirm') }
+  }
+  if (confirmAction.value === 'turnOn') {
+    return { status: 'success', title: t('employees.confirm.turnOnTitle', { name }), description: t('employees.confirm.restoreText'), confirmLabel: t('employees.confirm.turnOnConfirm') }
   }
   return { status: 'error', title: t('employees.confirm.deleteTitle', { name }), description: t('employees.confirm.deleteText'), confirmLabel: t('employees.confirm.deleteConfirm') }
 })
@@ -363,21 +370,22 @@ function onRestore(employee: EmployeeResponse) {
   openConfirm('restore', employee)
 }
 
+/** The status switch. The same change as delete / restore, asked in its own words. */
+function onChangeStatus(employee: EmployeeResponse, active: boolean) {
+  openConfirm(active ? 'turnOn' : 'turnOff', employee)
+}
+
 async function onConfirm() {
   if (confirmAction.value === 'save') {
     await confirmSave()
     return
   }
-  await confirmStatusChange(confirmAction.value === 'restore')
+  const isTurningOn = confirmAction.value === 'restore' || confirmAction.value === 'turnOn'
+  await confirmStatusChange(isTurningOn)
 }
 
 function onClearFilters() {
   Object.assign(filters, emptyEmployeeFilters())
-}
-
-function onPageChange(page: number) {
-  // UPagination counts from 1, the API from 0.
-  void employeeStore.loadList(page - 1)
 }
 
 /** The edit was confirmed: save it. Problems go back to the form, which is still open under the dialog. */
@@ -391,7 +399,7 @@ async function confirmSave() {
   if (saved) pendingValues.value = null
 }
 
-/** Turns the employee off (delete) or back on (restore). Problems show inside the dialog. */
+/** Turns the employee off (switch or delete) or back on (switch or restore). Problems show inside the dialog. */
 async function confirmStatusChange(active: boolean) {
   const employee = confirmEmployee.value
   if (!employee) return
@@ -400,7 +408,9 @@ async function confirmStatusChange(active: boolean) {
   try {
     await employeeStore.changeStatus(employee.id, active)
     confirmOpen.value = false
-    showSuccess(t(active ? 'employees.toast.restored' : 'employees.toast.deleted', { name: nameOf(employee) }))
+    // The list has active employees only, so say where a turned-off one went.
+    if (active) showSuccess(t('employees.toast.restored', { name: nameOf(employee) }))
+    else showSuccess(t('employees.toast.deleted', { name: nameOf(employee) }), t('employees.toast.deletedHelp'))
   } catch (error) {
     confirmError.value = t(employeeStatusErrorKey(toProblem(error)))
   } finally {
@@ -471,19 +481,12 @@ function openForm(mode: EmployeeFormMode, employee: EmployeeResponse | null) {
   if (employeeStore.optionsStatus === 'error') void employeeStore.loadOptions()
 }
 
-function showSuccess(title: string) {
-  toast.add({ title, color: 'success', icon: 'i-lucide-circle-check', duration: SUCCESS_TOAST_MS })
+function showSuccess(title: string, description?: string) {
+  toast.add({ title, description, color: 'success', icon: 'i-lucide-circle-check', duration: SUCCESS_TOAST_MS })
 }
 
 /** The employee's name in the chosen language (Khmer name when there is no English one). */
 function nameOf(employee: EmployeeResponse): string {
   return pickLocalizedName(employee.fullName, employee.fullNameEn, locale.value)
-}
-
-/** "1-20 of 42": the numbers of the first and last employee on this page. */
-function rangeOf(list: PageResponse<EmployeeResponse>) {
-  const from = list.page * list.size + 1
-  const to = Math.min((list.page + 1) * list.size, list.totalElements)
-  return { from, to, total: list.totalElements }
 }
 </script>

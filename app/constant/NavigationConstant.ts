@@ -78,6 +78,12 @@ export const SALE_LINK: AppLink = {
 
 export const PRODUCT_SECTIONS: AppLink[] = [
   {
+    labelKey: "nav.categories",
+    descriptionKey: "home.cards.categories",
+    icon: "i-lucide-shapes",
+    to: "/categories",
+  },
+  {
     labelKey: "nav.menu",
     descriptionKey: "home.cards.menu",
     icon: "i-lucide-coffee",

@@ -58,10 +58,9 @@
           :label="t('businessSettings.fields.phone')"
           name="phone"
         >
-          <UInput
+          <DigitInput
             v-model="state.phone"
-            type="tel"
-            :maxlength="BUSINESS_SETTINGS_MAX_LENGTH.phone"
+            :format="formatPhone"
             :placeholder="t('businessSettings.form.phonePlaceholder')"
             class="w-full"
           />
@@ -281,6 +280,7 @@
 
 <script lang="ts">
 import type { FormError, FormErrorEvent } from '@nuxt/ui'
+import DigitInput from '~/components/common/DigitInput.vue'
 import BusinessReceiptPreview from '~/components/business/BusinessReceiptPreview.vue'
 import BusinessSettingsSection from '~/components/business/BusinessSettingsSection.vue'
 import {

@@ -116,20 +116,12 @@
         @restore="onRestore"
       />
 
-      <div
-        v-if="branchStore.list && branchStore.list.totalPages > 1"
-        class="flex flex-wrap items-center justify-between gap-3"
-      >
-        <p class="text-caption text-muted tabular-nums">
-          {{ t('branches.page.range', rangeOf(branchStore.list)) }}
-        </p>
-        <UPagination
-          :page="branchStore.page + 1"
-          :items-per-page="branchStore.list.size"
-          :total="branchStore.list.totalElements"
-          @update:page="onPageChange"
-        />
-      </div>
+      <TablePagination
+        v-if="branchStore.list"
+        :page="branchStore.list"
+        @change-page="branchStore.loadList"
+        @change-size="branchStore.changePageSize"
+      />
     </template>
 
     <BranchFormModal
@@ -161,12 +153,12 @@ import BranchCardGrid from '~/components/branch/BranchCardGrid.vue'
 import BranchFormModal from '~/components/branch/BranchFormModal.vue'
 import BranchTable from '~/components/branch/BranchTable.vue'
 import ConfirmModal from '~/components/common/ConfirmModal.vue'
+import TablePagination from '~/components/common/TablePagination.vue'
 import type { BranchFieldError, BranchFormMode } from '~/components/branch/BranchFormModal.vue'
 import type { BranchViewMode } from '~/constant/BranchConstant'
 import type { ConfirmStatus } from '~/constant/ConfirmConstant'
 import { useBranchStore } from '~/store/branch'
 import type { BranchRequest, BranchResponse } from '~/types/branch'
-import type { PageResponse } from '~/types/page'
 
 // Constants
 /** What the confirm dialog is asking about. */
@@ -257,11 +249,6 @@ async function onConfirm() {
   await confirmStatusChange(confirmAction.value === 'restore')
 }
 
-function onPageChange(page: number) {
-  // UPagination counts from 1, the API from 0.
-  void branchStore.loadList(page - 1)
-}
-
 /** The edit was confirmed: save it. Problems go back to the form, which is still open under the dialog. */
 async function confirmSave() {
   const values = pendingValues.value
@@ -337,12 +324,5 @@ function showSuccess(title: string) {
 /** The branch name in the chosen language (Khmer name when there is no English one). */
 function nameOf(branch: BranchResponse): string {
   return pickLocalizedName(branch.name, branch.nameEn, locale.value)
-}
-
-/** "1-20 of 42": the numbers of the first and last branch on this page. */
-function rangeOf(list: PageResponse<BranchResponse>) {
-  const from = list.page * list.size + 1
-  const to = Math.min((list.page + 1) * list.size, list.totalElements)
-  return { from, to, total: list.totalElements }
 }
 </script>
